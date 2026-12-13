@@ -1,0 +1,42 @@
+/* Design tokens: the single source of truth for the Pokedex look.
+   Variables only. No selectors that style elements. */
+:root {
+  /* Color */
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-muted: #f3f3f0;
+  --border: #e8e8e4;
+  --border-strong: #e3e3de;
+  --text: #18181b;
+  --text-muted: #63636b;
+  --text-subtle: #8a8a92;
+  --accent: #3b5bdb;
+  --accent-contrast: #ffffff;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+
+  /* Sizing */
+  --tap-target: 44px;
+}
