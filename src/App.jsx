@@ -3,6 +3,10 @@ import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import Toast from "./components/ui/Toast";
+import TeamRoster from "./components/Team/TeamRoster";
+import ComparePanel from "./components/Compare/ComparePanel";
+import FavoritesList from "./components/Favorites/FavoritesList";
+import CollectionPanel from "./components/Collection/CollectionPanel";
 import useCollection from "./hooks/useCollection";
 import { getGeneration } from "./data/generations";
 import { debounce } from "lodash";
@@ -18,6 +22,7 @@ function App() {
   const [favorites, setFavorites] = useState([]);
   const [compare, setCompare] = useState([]);
   const [generation, setGeneration] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const collection = useCollection();
 
   const [toast, setToast] = useState(null);
@@ -92,6 +97,12 @@ function App() {
       showToast("Your team is full (max 6). Remove someone first.");
       return;
     }
+    if (collection.statusOf(pokemon.id) !== "caught") {
+      showToast(
+        `Catch ${pokemon.name} first. Try Explore, or mark it as caught on its page.`
+      );
+      return;
+    }
     const newTeam = [...team, pokemon];
     setTeam(newTeam);
     storageService.saveTeam(newTeam);
@@ -152,6 +163,7 @@ function App() {
     toggleCompare,
     toggleFavorite,
   };
+  const compareIds = compare.map((p) => p.id);
 
   return (
     <div className="app">
@@ -166,10 +178,46 @@ function App() {
           <NavLink to="/explore" viewTransition>
             Explore
           </NavLink>
+          <button
+            type="button"
+            className="app-nav__panel"
+            aria-expanded={sidebarOpen}
+            aria-controls="sidebar"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          >
+            My collection
+          </button>
         </nav>
       </header>
 
-      <Outlet context={context} />
+      <div className="app-shell">
+        <aside
+          id="sidebar"
+          className={`app-sidebar ${sidebarOpen ? "is-open" : ""}`}
+          aria-label="My collection"
+        >
+          <CollectionPanel stats={collection.stats} />
+          <TeamRoster
+            team={team}
+            onRemove={handleRemoveFromTeam}
+            onCompare={toggleCompare}
+            compareIds={compareIds}
+          />
+          <ComparePanel
+            pokemon={compare}
+            onRemove={toggleCompare}
+            onClear={() => setCompare([])}
+          />
+          <FavoritesList
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+          />
+        </aside>
+
+        <main className="app-content">
+          <Outlet context={context} />
+        </main>
+      </div>
 
       <Toast message={toast} />
       <ScrollRestoration />

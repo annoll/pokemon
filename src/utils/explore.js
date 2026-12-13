@@ -1,3 +1,5 @@
+import { TOTAL_POKEMON } from "../data/generations";
+
 export const MAX_THROWS = 3;
 
 // PokeAPI capture_rate runs from 3 (legendary) to 255 (very common).
@@ -17,4 +19,20 @@ export const pickEncounterId = (ids, isCaught, random = Math.random) => {
   const uncaught = ids.filter((id) => !isCaught(id));
   const pool = uncaught.length > 0 && random() < 0.75 ? uncaught : ids;
   return pool[Math.floor(random() * pool.length)];
+};
+
+// Same Pokemon for everyone on a given local date (no server needed).
+export const dailyPokemonId = (date = new Date(), total = TOTAL_POKEMON) => {
+  const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  let hash = 5381;
+  for (const char of key) {
+    hash = ((hash << 5) + hash + char.charCodeAt(0)) >>> 0;
+  }
+  // Final mix so neighbouring days do not map to neighbouring ids.
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash = (hash ^ (hash >>> 16)) >>> 0;
+  return (hash % total) + 1;
 };

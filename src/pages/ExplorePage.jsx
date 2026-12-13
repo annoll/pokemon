@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext, useSearchParams } from "react-router";
 import {
   getHabitatSpeciesIds,
   getPokemonDetails,
@@ -7,7 +7,12 @@ import {
 } from "../services/PokemonApi";
 import { HABITATS } from "../data/habitats";
 import { TOTAL_POKEMON } from "../data/generations";
-import { MAX_THROWS, catchChance, pickEncounterId } from "../utils/explore";
+import {
+  MAX_THROWS,
+  catchChance,
+  dailyPokemonId,
+  pickEncounterId,
+} from "../utils/explore";
 import Panel from "../components/ui/Panel";
 import ToggleChips from "../components/ui/ToggleChips";
 import EncounterStage from "../components/Explore/EncounterStage";
@@ -18,6 +23,8 @@ const THROW_MS = 1400;
 
 const ExplorePage = () => {
   const { collection } = useOutletContext();
+  const [params] = useSearchParams();
+  const daily = params.get("daily") === "1";
   const { statusOf, markSeen, markCaught, stats } = collection;
 
   const [habitat, setHabitat] = useState("grassland");
@@ -31,7 +38,9 @@ const ExplorePage = () => {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const habitatLabel = HABITATS.find((h) => h.value === habitat).label;
+  const habitatLabel = daily
+    ? "Today's encounter"
+    : HABITATS.find((h) => h.value === habitat).label;
   const busy = phase === "searching" || phase === "throwing";
 
   const explore = async () => {
@@ -41,10 +50,15 @@ const ExplorePage = () => {
     setBroke(false);
     setHasExplored(true);
     try {
-      const ids =
-        habitat === "anywhere" ? ALL_IDS : await getHabitatSpeciesIds(habitat);
-      if (ids.length === 0) throw new Error("No Pokemon in this habitat");
-      const id = pickEncounterId(ids, (i) => statusOf(i) === "caught");
+      let id;
+      if (daily) {
+        id = dailyPokemonId();
+      } else {
+        const ids =
+          habitat === "anywhere" ? ALL_IDS : await getHabitatSpeciesIds(habitat);
+        if (ids.length === 0) throw new Error("No Pokemon in this habitat");
+        id = pickEncounterId(ids, (i) => statusOf(i) === "caught");
+      }
       const [pokemon, species] = await Promise.all([
         getPokemonDetails(id),
         getSpecies(id),
@@ -85,12 +99,21 @@ const ExplorePage = () => {
   return (
     <div className="explore">
       <Panel title="Explore">
-        <ToggleChips
-          options={HABITATS}
-          selected={habitat}
-          onSelect={(value) => !busy && phase !== "wild" && setHabitat(value)}
-          label="Choose a habitat"
-        />
+        {daily ? (
+          <p className="explore__daily">
+            Today's encounter is waiting. It can show up anywhere.{" "}
+            <Link to="/explore" viewTransition>
+              Explore freely instead
+            </Link>
+          </p>
+        ) : (
+          <ToggleChips
+            options={HABITATS}
+            selected={habitat}
+            onSelect={(value) => !busy && phase !== "wild" && setHabitat(value)}
+            label="Choose a habitat"
+          />
+        )}
         <EncounterStage
           phase={phase}
           encounter={encounter}

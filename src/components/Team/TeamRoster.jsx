@@ -20,7 +20,7 @@ const TeamRoster = ({ team, onRemove, onCompare, compareIds })  => (
         ))}
       </ul>
     ) : (
-      <EmptyState>No team members yet. Add some from the list.</EmptyState>
+      <EmptyState>Your team is empty. Catch some Pokemon, then add them here.</EmptyState>
     )}
   </Panel>
 );
