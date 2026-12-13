@@ -7,9 +7,8 @@ import PokemonDetails from "./components/Pokemon/PokemonDetails";
 import PokemonSkeleton from "./components/Pokemon/PokemonSkeleton";
 import Toast from "./components/ui/Toast";
 import TeamRoster from "./components/Team/TeamRoster";
-import BattleArena from "./components/Battle/BattleArena";
+import ComparePanel from "./components/Compare/ComparePanel";
 import FavoritesList from "./components/Favorites/FavoritesList";
-import BattleHistory from "./components/Battle/BattleHistory";
 import { debounce } from "lodash";
 import "./App.css";
 
@@ -21,12 +20,8 @@ function App() {
   const [totalPages, setTotalPages] = useState(1);
   const [selectedPokemon, setSelectedPokemon] = useState(null);
   const [team, setTeam] = useState([]);
-  const [selectedPokemon1, setSelectedPokemon1] = useState(null);
-  const [selectedPokemon2, setSelectedPokemon2] = useState(null);
-  const [battleLog, setBattleLog] = useState([]);
-  const [winner, setWinner] = useState(null);
   const [favorites, setFavorites] = useState([]);
-  const [battleHistory, setBattleHistory] = useState([]);
+  const [compare, setCompare] = useState([]);
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -46,7 +41,6 @@ function App() {
       try {
         setTeam(storageService.getTeam());
         setFavorites(storageService.getFavorites());
-        setBattleHistory(storageService.getBattleHistory());
       } catch (error) {
         console.error("Failed to load initial data:", error);
       }
@@ -109,24 +103,18 @@ function App() {
     const newTeam = team.filter((p) => p.id !== pokemon.id);
     setTeam(newTeam);
     storageService.saveTeam(newTeam);
-
-    if (selectedPokemon1?.id === pokemon.id) setSelectedPokemon1(null);
-    if (selectedPokemon2?.id === pokemon.id) setSelectedPokemon2(null);
   };
 
-  const handleSelectForBattle = (pokemon) => {
-    if (!selectedPokemon1) {
-      setSelectedPokemon1(pokemon);
-    } else if (!selectedPokemon2 && pokemon.id !== selectedPokemon1.id) {
-      setSelectedPokemon2(pokemon);
+  const toggleCompare = (pokemon) => {
+    if (compare.some((p) => p.id === pokemon.id)) {
+      setCompare(compare.filter((p) => p.id !== pokemon.id));
+      return;
     }
-  };
-
-  const handleResetSelection = () => {
-    setSelectedPokemon1(null);
-    setSelectedPokemon2(null);
-    setBattleLog([]);
-    setWinner(null);
+    if (compare.length >= 2) {
+      showToast("Compare holds 2 Pokemon. Remove one first.");
+      return;
+    }
+    setCompare([...compare, pokemon]);
   };
 
   const toggleFavorite = (pokemon) => {
@@ -141,107 +129,6 @@ function App() {
     } catch (error) {
       console.error("Failed to update favorites:", error);
     }
-  };
-
-  const handleStartBattle = () => {
-    if (!selectedPokemon1 || !selectedPokemon2) return;
-
-    setIsLoading(true);
-
-    const newBattleLog = [];
-    let roundsWon1 = 0;
-    let roundsWon2 = 0;
-
-    // Get HP, Attack, and Speed stats
-    const getStat = (pokemon, statName) => {
-      return (
-        pokemon.stats.find((s) => s.stat.name === statName)?.base_stat || 0
-      );
-    };
-
-    const hp1 = getStat(selectedPokemon1, "hp");
-    const hp2 = getStat(selectedPokemon2, "hp");
-    const attack1 = getStat(selectedPokemon1, "attack");
-    const attack2 = getStat(selectedPokemon2, "attack");
-    const speed1 = getStat(selectedPokemon1, "speed");
-    const speed2 = getStat(selectedPokemon2, "speed");
-
-    // HP Round
-    newBattleLog.push(
-      `HP Round: ${selectedPokemon1.name} (${hp1}) vs ${selectedPokemon2.name} (${hp2})`
-    );
-    if (hp1 > hp2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the HP round!`);
-    } else if (hp2 > hp1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the HP round!`);
-    } else {
-      newBattleLog.push(`HP round is a tie!`);
-    }
-
-    // Attack Round
-    newBattleLog.push(
-      `Attack Round: ${selectedPokemon1.name} (${attack1}) vs ${selectedPokemon2.name} (${attack2})`
-    );
-    if (attack1 > attack2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the Attack round!`);
-    } else if (attack2 > attack1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the Attack round!`);
-    } else {
-      newBattleLog.push(`Attack round is a tie!`);
-    }
-
-    // Speed Round
-    newBattleLog.push(
-      `Speed Round: ${selectedPokemon1.name} (${speed1}) vs ${selectedPokemon2.name} (${speed2})`
-    );
-    if (speed1 > speed2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the Speed round!`);
-    } else if (speed2 > speed1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the Speed round!`);
-    } else {
-      newBattleLog.push(`Speed round is a tie!`);
-    }
-
-    // Determine winner
-    let battleWinner = null;
-    if (roundsWon1 > roundsWon2) {
-      battleWinner = selectedPokemon1.name;
-      newBattleLog.push(`${selectedPokemon1.name} wins the battle!`);
-    } else if (roundsWon2 > roundsWon1) {
-      battleWinner = selectedPokemon2.name;
-      newBattleLog.push(`${selectedPokemon2.name} wins the battle!`);
-    } else {
-      newBattleLog.push(`The battle is a draw!`);
-    }
-
-    setBattleLog(newBattleLog);
-    setWinner(battleWinner);
-
-    // Save battle result
-    try {
-      const battleResult = {
-        pokemon1: selectedPokemon1.name,
-        pokemon2: selectedPokemon2.name,
-        pokemon1Id: selectedPokemon1.id,
-        pokemon2Id: selectedPokemon2.id,
-        log: newBattleLog,
-        winner: battleWinner,
-        date: new Date().toISOString(),
-      };
-
-      const savedResult = storageService.saveBattleResult(battleResult);
-      setBattleHistory([...battleHistory, savedResult]);
-    } catch (error) {
-      console.error("Failed to save battle result:", error);
-    }
-
-    setIsLoading(false);
   };
 
   // Position of the open Pokemon in the current page (-1 when opened from Favorites)
@@ -275,6 +162,8 @@ function App() {
               onAddToTeam={handleAddToTeam}
               onToggleFavorite={toggleFavorite}
               favorites={favorites}
+              onCompare={toggleCompare}
+              compareIds={compare.map((p) => p.id)}
             />
           )}
         </div>
@@ -283,9 +172,16 @@ function App() {
           <TeamRoster
             team={team}
             onRemove={handleRemoveFromTeam}
-            onSelectForBattle={handleSelectForBattle}
+            onCompare={toggleCompare}
+            compareIds={compare.map((p) => p.id)}
             onToggleFavorite={toggleFavorite}
             favorites={favorites}
+          />
+
+          <ComparePanel
+            pokemon={compare}
+            onRemove={toggleCompare}
+            onClear={() => setCompare([])}
           />
 
           <FavoritesList
@@ -294,16 +190,6 @@ function App() {
             onToggleFavorite={toggleFavorite}
           />
 
-          <BattleArena
-            selectedPokemon1={selectedPokemon1}
-            selectedPokemon2={selectedPokemon2}
-            onStartBattle={handleStartBattle}
-            onResetSelection={handleResetSelection}
-            battleLog={battleLog}
-            winner={winner}
-          />
-
-          <BattleHistory battles={battleHistory} />
         </div>
       </div>
 
@@ -323,6 +209,8 @@ function App() {
           }
           onAddToTeam={handleAddToTeam}
           onToggleFavorite={toggleFavorite}
+          onCompare={toggleCompare}
+          isComparing={compare.some((p) => p.id === selectedPokemon.id)}
           isFavorite={favorites.some((fav) => fav.id === selectedPokemon.id)}
         />
       )}

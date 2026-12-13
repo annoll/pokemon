@@ -9,6 +9,8 @@ const PokemonCard = ({
   onAddToTeam,
   onToggleFavorite,
   isFavorite,
+  onCompare,
+  isComparing,
 }) => {
   const number = `#${String(pokemon.id).padStart(3, "0")}`;
 
@@ -56,7 +58,38 @@ const PokemonCard = ({
         </div>
       </div>
 
-      <Button onClick={() => onAddToTeam(pokemon)}>Add to Team</Button>
+      <div className="pokemon-card__actions">
+        <Button
+          className="pokemon-card__add"
+          onClick={() => onAddToTeam(pokemon)}
+        >
+          Add to Team
+        </Button>
+        <Button
+          className="pokemon-card__compare"
+          onClick={() => onCompare(pokemon)}
+          aria-pressed={isComparing}
+          aria-label={
+            isComparing
+              ? `Remove ${pokemon.name} from compare`
+              : `Compare ${pokemon.name}`
+          }
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 4v16M16 4v16M4 9h8M12 15h8" />
+          </svg>
+        </Button>
+      </div>
     </Card>
   );
 };

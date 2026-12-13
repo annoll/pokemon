@@ -188,4 +188,5 @@
 .details__nav {
   display: flex;
   gap: var(--space-2);
+  margin-right: auto;
 }

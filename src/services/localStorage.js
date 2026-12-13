@@ -1,7 +1,6 @@
 const LOCAL_STORAGE_KEYS = {
   TEAM: "pokemon-team",
   FAVORITES: "pokemon-favorites",
-  BATTLES: "pokemon-battles",
 };
 
 export const storageService = {
@@ -42,21 +41,5 @@ export const storageService = {
       LOCAL_STORAGE_KEYS.FAVORITES,
       JSON.stringify(newFavorites)
     );
-  },
-
-  // Battle methods
-  getBattleHistory: () => {
-    const battles = localStorage.getItem(LOCAL_STORAGE_KEYS.BATTLES);
-    return battles ? JSON.parse(battles) : [];
-  },
-
-  saveBattleResult: (result) => {
-    const battles = storageService.getBattleHistory();
-    const newBattles = [...battles, result];
-    localStorage.setItem(
-      LOCAL_STORAGE_KEYS.BATTLES,
-      JSON.stringify(newBattles)
-    );
-    return result;
   },
 };

@@ -11,6 +11,8 @@ const PokemonList = ({
   onAddToTeam,
   onToggleFavorite,
   favorites,
+  onCompare,
+  compareIds,
 }) => {
   return (
     <div className="pokemon-list">
@@ -23,6 +25,8 @@ const PokemonList = ({
             onAddToTeam={onAddToTeam}
             onToggleFavorite={onToggleFavorite}
             isFavorite={favorites.some((fav) => fav.id === pokemon.id)}
+            onCompare={onCompare}
+            isComparing={compareIds.includes(pokemon.id)}
           />
         ))}
       </div>

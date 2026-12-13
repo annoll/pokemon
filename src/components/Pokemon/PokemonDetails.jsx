@@ -6,7 +6,15 @@ import "./PokemonDetails.css";
 
 const MAX_BASE_STAT = 255;
 
-const PokemonDetails = ({ pokemon, onClose, onAddToTeam, onPrev, onNext }) => {
+const PokemonDetails = ({
+  pokemon,
+  onClose,
+  onAddToTeam,
+  onPrev,
+  onNext,
+  onCompare,
+  isComparing,
+}) => {
   const closeRef = useRef(null);
 
   // Esc closes, arrow keys move between Pokemon, focus starts on Close.
@@ -146,6 +154,9 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam, onPrev, onNext }) => {
               Next
             </Button>
           </div>
+          <Button onClick={() => onCompare(pokemon)} aria-pressed={isComparing}>
+            {isComparing ? "Comparing" : "Compare"}
+          </Button>
           <Button
             variant="primary"
             onClick={() => {
