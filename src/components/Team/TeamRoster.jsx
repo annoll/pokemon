@@ -1,11 +1,14 @@
-import React from "react";
+import Panel from "../ui/Panel";
+import EmptyState from "../ui/EmptyState";
 import TeamMember from "./TeamMember";
+import "./TeamRoster.css";
 
-const TeamRoster = ({ team, onRemove, onSelectForBattle }) => {
-  return (
-    <div className="team-roster">
-      <h3>Your Team ({team.length}/6)</h3>
-      <div className="team-members">
+const MAX_TEAM = 6;
+
+const TeamRoster = ({ team, onRemove, onSelectForBattle }) => (
+  <Panel title={`Team (${team.length}/${MAX_TEAM})`}>
+    {team.length > 0 ? (
+      <ul className="roster">
         {team.map((pokemon) => (
           <TeamMember
             key={pokemon.id}
@@ -14,9 +17,11 @@ const TeamRoster = ({ team, onRemove, onSelectForBattle }) => {
             onSelectForBattle={onSelectForBattle}
           />
         ))}
-      </div>
-    </div>
-  );
-};
+      </ul>
+    ) : (
+      <EmptyState>No team members yet. Add some from the list.</EmptyState>
+    )}
+  </Panel>
+);
 
 export default TeamRoster;

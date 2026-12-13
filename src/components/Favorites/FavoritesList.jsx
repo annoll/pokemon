@@ -1,28 +1,41 @@
-import React from "react";
+import Panel from "../ui/Panel";
+import Button from "../ui/Button";
+import EmptyState from "../ui/EmptyState";
+import "./FavoritesList.css";
 
-const FavoritesList = ({ favorites, onSelect, onToggleFavorite }) => {
-  return (
-    <div className="favorites-list">
-      <h3>Your Favorites</h3>
-      {favorites.length > 0 ? (
-        <div className="favorites-grid">
-          {favorites.map((pokemon) => (
-            <div key={pokemon.id} className="favorite-item">
+const FavoritesList = ({ favorites, onSelect, onToggleFavorite }) => (
+  <Panel title="Favorites">
+    {favorites.length > 0 ? (
+      <ul className="fav-list">
+        {favorites.map((pokemon) => (
+          <li key={pokemon.id} className="fav-list__item">
+            <button
+              type="button"
+              className="fav-list__open"
+              onClick={() => onSelect(pokemon)}
+              aria-label={`View details for ${pokemon.name}`}
+            >
               <img
+                className="fav-list__sprite"
                 src={pokemon.sprites.front_default}
-                alt={pokemon.name}
-                onClick={() => onSelect(pokemon)}
+                alt=""
               />
-              <span>{pokemon.name}</span>
-              <button onClick={() => onToggleFavorite(pokemon)}>Remove</button>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p>No favorites yet</p>
-      )}
-    </div>
-  );
-};
+              <span className="fav-list__name">{pokemon.name}</span>
+            </button>
+            <Button
+              variant="ghost"
+              onClick={() => onToggleFavorite(pokemon)}
+              aria-label={`Remove ${pokemon.name} from favorites`}
+            >
+              Remove
+            </Button>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <EmptyState>No favorites yet. Tap the heart on a card.</EmptyState>
+    )}
+  </Panel>
+);
 
 export default FavoritesList;

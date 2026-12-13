@@ -1,0 +1,36 @@
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.roster-item:first-child {
+  border-top: 0;
+}
+
+.roster-item__sprite {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.roster-item__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.roster-item__action {
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}

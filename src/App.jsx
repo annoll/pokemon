@@ -5,8 +5,7 @@ import SearchBar from "./components/common/SearchBar";
 import PokemonList from "./components/Pokemon/PokemonList";
 import PokemonDetails from "./components/Pokemon/PokemonDetails";
 import TeamRoster from "./components/Team/TeamRoster";
-import BattleControls from "./components/Battle/BattleControls";
-import BattleLog from "./components/Battle/BattleLog";
+import BattleArena from "./components/Battle/BattleArena";
 import FavoritesList from "./components/Favorites/FavoritesList";
 import BattleHistory from "./components/Battle/BattleHistory";
 import { debounce } from "lodash";
@@ -279,44 +278,14 @@ function App() {
             onToggleFavorite={toggleFavorite}
           />
 
-          <div className="battle-section">
-            <h3>Battle Arena</h3>
-            <div className="selected-pokemon">
-              <div className="pokemon-selection">
-                {selectedPokemon1 && (
-                  <div>
-                    <img
-                      src={selectedPokemon1.sprites.front_default}
-                      alt={selectedPokemon1.name}
-                    />
-                    <p>{selectedPokemon1.name}</p>
-                  </div>
-                )}
-              </div>
-              <div className="vs">VS</div>
-              <div className="pokemon-selection">
-                {selectedPokemon2 && (
-                  <div>
-                    <img
-                      src={selectedPokemon2.sprites.front_default}
-                      alt={selectedPokemon2.name}
-                    />
-                    <p>{selectedPokemon2.name}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <BattleControls
-              selectedPokemon1={selectedPokemon1}
-              selectedPokemon2={selectedPokemon2}
-              onStartBattle={handleStartBattle}
-              onResetSelection={handleResetSelection}
-              isLoading={isLoading}
-            />
-
-            <BattleLog battleLog={battleLog} winner={winner} />
-          </div>
+          <BattleArena
+            selectedPokemon1={selectedPokemon1}
+            selectedPokemon2={selectedPokemon2}
+            onStartBattle={handleStartBattle}
+            onResetSelection={handleResetSelection}
+            battleLog={battleLog}
+            winner={winner}
+          />
 
           <BattleHistory battles={battleHistory} />
         </div>

@@ -1,22 +1,23 @@
-import React from "react";
+import Button from "../ui/Button";
+import "./BattleControls.css";
 
 const BattleControls = ({
   selectedPokemon1,
   selectedPokemon2,
   onStartBattle,
   onResetSelection,
-}) => {
-  return (
-    <div className="battle-controls">
-      <button
-        onClick={onStartBattle}
-        disabled={!selectedPokemon1 || !selectedPokemon2}
-      >
-        Start Battle!
-      </button>
-      <button onClick={onResetSelection}>Reset Selection</button>
-    </div>
-  );
-};
+}) => (
+  <div className="battle-actions">
+    <Button
+      variant="primary"
+      className="battle-actions__start"
+      onClick={onStartBattle}
+      disabled={!selectedPokemon1 || !selectedPokemon2}
+    >
+      Start battle
+    </Button>
+    <Button onClick={onResetSelection}>Reset</Button>
+  </div>
+);
 
 export default BattleControls;
