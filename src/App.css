@@ -8,6 +8,12 @@
   padding: var(--space-8) var(--space-6) 48px;
 }
 
+.app-header__home {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .app-header h1 {
   font-size: var(--text-xl);
   font-weight: 600;

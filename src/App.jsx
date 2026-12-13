@@ -1,14 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Link, Outlet, ScrollRestoration } from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
-import SearchBar from "./components/common/SearchBar";
-import PokemonList from "./components/Pokemon/PokemonList";
-import PokemonDetails from "./components/Pokemon/PokemonDetails";
-import PokemonSkeleton from "./components/Pokemon/PokemonSkeleton";
 import Toast from "./components/ui/Toast";
-import TeamRoster from "./components/Team/TeamRoster";
-import ComparePanel from "./components/Compare/ComparePanel";
-import FavoritesList from "./components/Favorites/FavoritesList";
 import { debounce } from "lodash";
 import "./App.css";
 
@@ -18,7 +12,6 @@ function App() {
   const [pokemonList, setPokemonList] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [selectedPokemon, setSelectedPokemon] = useState(null);
   const [team, setTeam] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [compare, setCompare] = useState([]);
@@ -76,14 +69,6 @@ function App() {
     setCurrentPage(page);
   };
 
-  const handleViewDetails = (pokemon) => {
-    setSelectedPokemon(pokemon);
-  };
-
-  const handleCloseDetails = () => {
-    setSelectedPokemon(null);
-  };
-
   const handleAddToTeam = (pokemon) => {
     if (team.some((p) => p.id === pokemon.id)) {
       showToast(`${pokemon.name} is already in your team`);
@@ -131,90 +116,38 @@ function App() {
     }
   };
 
-  // Position of the open Pokemon in the current page (-1 when opened from Favorites)
-  const selectedIndex = selectedPokemon
-    ? pokemonList.findIndex((p) => p.id === selectedPokemon.id)
-    : -1;
+  const context = {
+    query,
+    setQuery,
+    handleSearch,
+    isLoading,
+    limit,
+    pokemonList,
+    currentPage,
+    totalPages,
+    handlePageChange,
+    team,
+    favorites,
+    compare,
+    setCompare,
+    handleAddToTeam,
+    handleRemoveFromTeam,
+    toggleCompare,
+    toggleFavorite,
+  };
 
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Pokedex</h1>
+        <Link to="/" viewTransition className="app-header__home">
+          <h1>Pokedex</h1>
+        </Link>
       </header>
 
-      <div className="app-main">
-        <div className="app-search">
-          <SearchBar
-            query={query}
-            setQuery={setQuery}
-            onSearch={handleSearch}
-            disabled={isLoading}
-          />
-          {isLoading ? (
-            <PokemonSkeleton count={limit} />
-          ) : (
-            <PokemonList
-              pokemonList={pokemonList}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-              onViewDetails={handleViewDetails}
-              onAddToTeam={handleAddToTeam}
-              onToggleFavorite={toggleFavorite}
-              favorites={favorites}
-              onCompare={toggleCompare}
-              compareIds={compare.map((p) => p.id)}
-            />
-          )}
-        </div>
+      <Outlet context={context} />
 
-        <div className="app-sidebar">
-          <TeamRoster
-            team={team}
-            onRemove={handleRemoveFromTeam}
-            onCompare={toggleCompare}
-            compareIds={compare.map((p) => p.id)}
-            onToggleFavorite={toggleFavorite}
-            favorites={favorites}
-          />
-
-          <ComparePanel
-            pokemon={compare}
-            onRemove={toggleCompare}
-            onClear={() => setCompare([])}
-          />
-
-          <FavoritesList
-            favorites={favorites}
-            onSelect={handleViewDetails}
-            onToggleFavorite={toggleFavorite}
-          />
-
-        </div>
-      </div>
-
-      {selectedPokemon && (
-        <PokemonDetails
-          pokemon={selectedPokemon}
-          onClose={handleCloseDetails}
-          onPrev={
-            selectedIndex > 0
-              ? () => setSelectedPokemon(pokemonList[selectedIndex - 1])
-              : undefined
-          }
-          onNext={
-            selectedIndex >= 0 && selectedIndex < pokemonList.length - 1
-              ? () => setSelectedPokemon(pokemonList[selectedIndex + 1])
-              : undefined
-          }
-          onAddToTeam={handleAddToTeam}
-          onToggleFavorite={toggleFavorite}
-          onCompare={toggleCompare}
-          isComparing={compare.some((p) => p.id === selectedPokemon.id)}
-          isFavorite={favorites.some((fav) => fav.id === selectedPokemon.id)}
-        />
-      )}
       <Toast message={toast} />
+      <ScrollRestoration />
     </div>
   );
 }

@@ -7,7 +7,6 @@ const PokemonList = ({
   currentPage,
   totalPages,
   onPageChange,
-  onViewDetails,
   onAddToTeam,
   onToggleFavorite,
   favorites,
@@ -21,7 +20,6 @@ const PokemonList = ({
           <PokemonCard
             key={pokemon.id}
             pokemon={pokemon}
-            onViewDetails={onViewDetails}
             onAddToTeam={onAddToTeam}
             onToggleFavorite={onToggleFavorite}
             isFavorite={favorites.some((fav) => fav.id === pokemon.id)}

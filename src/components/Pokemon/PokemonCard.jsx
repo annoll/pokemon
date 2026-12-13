@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
 import TypeBadge from "./TypeBadge";
@@ -5,7 +6,6 @@ import "./PokemonCard.css";
 
 const PokemonCard = ({
   pokemon,
-  onViewDetails,
   onAddToTeam,
   onToggleFavorite,
   isFavorite,
@@ -17,14 +17,18 @@ const PokemonCard = ({
   return (
     <Card as="article" className="pokemon-card">
       <div className="pokemon-card__media">
-        <button
-          type="button"
+        <Link
+          to={`/pokemon/${pokemon.id}`}
+          viewTransition
           className="pokemon-card__view"
-          onClick={() => onViewDetails(pokemon)}
           aria-label={`View details for ${pokemon.name}`}
         >
-          <img src={pokemon.sprites.front_default} alt={pokemon.name} />
-        </button>
+          <img
+            src={pokemon.sprites.front_default}
+            alt={pokemon.name}
+            style={{ viewTransitionName: `pokemon-${pokemon.id}` }}
+          />
+        </Link>
         <button
           type="button"
           className={`pokemon-card__favorite ${isFavorite ? "is-active" : ""}`}

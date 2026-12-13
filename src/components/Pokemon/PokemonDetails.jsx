@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Link } from "react-router";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import TypeBadge from "./TypeBadge";
@@ -8,32 +8,14 @@ const MAX_BASE_STAT = 255;
 
 const PokemonDetails = ({
   pokemon,
-  onClose,
+  prevId,
+  nextId,
   onAddToTeam,
-  onPrev,
-  onNext,
+  onToggleFavorite,
+  isFavorite,
   onCompare,
   isComparing,
 }) => {
-  const closeRef = useRef(null);
-
-  // Esc closes, arrow keys move between Pokemon, focus starts on Close.
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && onPrev) onPrev();
-      if (e.key === "ArrowRight" && onNext) onNext();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, onPrev, onNext]);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-
-  if (!pokemon) return null;
-
   // Height in feet/inches and weight in lbs, alongside the metric values
   const heightInMeters = pokemon.height / 10;
   const heightInFeet = Math.floor(heightInMeters * 3.28084);
@@ -44,34 +26,41 @@ const PokemonDetails = ({
   const weightInLbs = (weightInKg * 2.20462).toFixed(1);
 
   return (
-    <div
-      className="details-overlay"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="details"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="details-title"
-      >
+    <article className="details">
+      <nav className="details__top" aria-label="Pokemon navigation">
+        <Link to="/" viewTransition className="details__back">
+          All Pokemon
+        </Link>
+        <div className="details__nav">
+          {prevId ? (
+            <Link
+              to={`/pokemon/${prevId}`}
+              viewTransition
+              className="details__step"
+            >
+              Previous
+            </Link>
+          ) : (
+            <span className="details__step is-disabled">Previous</span>
+          )}
+          <Link
+            to={`/pokemon/${nextId}`}
+            viewTransition
+            className="details__step"
+          >
+            Next
+          </Link>
+        </div>
+      </nav>
+
+      <div className="details__card">
         <header className="details__header">
-          <h2 id="details-title" className="details__title">
+          <h2 className="details__title">
             {pokemon.name}
             <span className="details__id">
               #{pokemon.id.toString().padStart(3, "0")}
             </span>
           </h2>
-          <button
-            type="button"
-            className="details__close"
-            ref={closeRef}
-            onClick={onClose}
-            aria-label="Close"
-          >
-            &times;
-          </button>
         </header>
 
         <div className="details__body">
@@ -83,6 +72,7 @@ const PokemonDetails = ({
                   pokemon.sprites.front_default
                 }
                 alt={pokemon.name}
+                style={{ viewTransitionName: `pokemon-${pokemon.id}` }}
               />
             </div>
 
@@ -146,29 +136,21 @@ const PokemonDetails = ({
         </div>
 
         <footer className="details__footer">
-          <div className="details__nav">
-            <Button onClick={onPrev} disabled={!onPrev}>
-              Previous
-            </Button>
-            <Button onClick={onNext} disabled={!onNext}>
-              Next
-            </Button>
-          </div>
+          <Button
+            onClick={() => onToggleFavorite(pokemon)}
+            aria-pressed={isFavorite}
+          >
+            {isFavorite ? "Favorited" : "Favorite"}
+          </Button>
           <Button onClick={() => onCompare(pokemon)} aria-pressed={isComparing}>
             {isComparing ? "Comparing" : "Compare"}
           </Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              onAddToTeam(pokemon);
-              onClose();
-            }}
-          >
+          <Button variant="primary" onClick={() => onAddToTeam(pokemon)}>
             Add to Team
           </Button>
         </footer>
       </div>
-    </div>
+    </article>
   );
 };
 
