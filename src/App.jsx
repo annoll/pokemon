@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { searchPokemon } from "./services/pokemonApi";
+import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import SearchBar from "./components/common/SearchBar";
 import PokemonList from "./components/Pokemon/PokemonList";
