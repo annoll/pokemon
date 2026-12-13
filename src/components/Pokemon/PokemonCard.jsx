@@ -1,5 +1,7 @@
-import React from "react";
+import Card from "../ui/Card";
+import Button from "../ui/Button";
 import TypeBadge from "./TypeBadge";
+import "./PokemonCard.css";
 
 const PokemonCard = ({
   pokemon,
@@ -8,32 +10,54 @@ const PokemonCard = ({
   onToggleFavorite,
   isFavorite,
 }) => {
+  const number = `#${String(pokemon.id).padStart(3, "0")}`;
+
   return (
-    <div className="pokemon-card">
-      <div className="card-header">
+    <Card as="article" className="pokemon-card">
+      <div className="pokemon-card__media">
         <button
-          className={`favorite-btn ${isFavorite ? "active" : ""}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleFavorite(pokemon);
-          }}
+          type="button"
+          className="pokemon-card__view"
+          onClick={() => onViewDetails(pokemon)}
+          aria-label={`View details for ${pokemon.name}`}
         >
-          ♥
+          <img src={pokemon.sprites.front_default} alt={pokemon.name} />
+        </button>
+        <button
+          type="button"
+          className={`pokemon-card__favorite ${isFavorite ? "is-active" : ""}`}
+          onClick={() => onToggleFavorite(pokemon)}
+          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          aria-pressed={isFavorite}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill={isFavorite ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
+          </svg>
         </button>
       </div>
-      <img
-        src={pokemon.sprites.front_default}
-        alt={pokemon.name}
-        onClick={() => onViewDetails(pokemon)}
-      />
-      <h3>{pokemon.name}</h3>
-      <div className="types">
-        {pokemon.types.map((type) => (
-          <TypeBadge key={type.slot} type={type.type.name} />
-        ))}
+
+      <div className="pokemon-card__body">
+        <span className="pokemon-card__number">{number}</span>
+        <h3 className="pokemon-card__name">{pokemon.name}</h3>
+        <div className="pokemon-card__types">
+          {pokemon.types.map((type) => (
+            <TypeBadge key={type.slot} type={type.type.name} />
+          ))}
+        </div>
       </div>
-      <button onClick={() => onAddToTeam(pokemon)}>Add to Team</button>
-    </div>
+
+      <Button onClick={() => onAddToTeam(pokemon)}>Add to Team</Button>
+    </Card>
   );
 };
 

@@ -1,4 +1,4 @@
-import React from "react";
+import "./PokemonList.css";
 import PokemonCard from "./PokemonCard";
 import Pagination from "../common/Pagination";
 
