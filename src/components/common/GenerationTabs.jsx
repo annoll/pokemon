@@ -1,30 +1,23 @@
+import ToggleChips from "../ui/ToggleChips";
 import { GENERATIONS } from "../../data/generations";
-import "./GenerationTabs.css";
 
-// Filter the list by generation. Buttons act as toggles: null means "All".
+const OPTIONS = [
+  { value: null, label: "All" },
+  ...GENERATIONS.map((gen) => ({
+    value: gen.id,
+    label: gen.region,
+    title: `Generation ${gen.id}: #${gen.start} to #${gen.end}`,
+  })),
+];
+
+// Filter the list by generation. null means "All".
 const GenerationTabs = ({ selected, onSelect }) => (
-  <div className="gen-tabs" role="group" aria-label="Filter by generation">
-    <button
-      type="button"
-      className="gen-tabs__tab"
-      aria-pressed={selected === null}
-      onClick={() => onSelect(null)}
-    >
-      All
-    </button>
-    {GENERATIONS.map((gen) => (
-      <button
-        key={gen.id}
-        type="button"
-        className="gen-tabs__tab"
-        aria-pressed={selected === gen.id}
-        title={`Generation ${gen.id}: #${gen.start} to #${gen.end}`}
-        onClick={() => onSelect(gen.id)}
-      >
-        {gen.region}
-      </button>
-    ))}
-  </div>
+  <ToggleChips
+    options={OPTIONS}
+    selected={selected}
+    onSelect={onSelect}
+    label="Filter by generation"
+  />
 );
 
 export default GenerationTabs;

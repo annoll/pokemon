@@ -7,6 +7,7 @@ import "./index.css";
 import App from "./App.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import PokemonPage from "./pages/PokemonPage.jsx";
+import ExplorePage from "./pages/ExplorePage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
 const router = createBrowserRouter([
@@ -16,6 +17,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "pokemon/:id", element: <PokemonPage /> },
+      { path: "explore", element: <ExplorePage /> },
       { path: "*", element: <NotFound /> },
     ],
   },

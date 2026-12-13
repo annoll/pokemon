@@ -23,6 +23,14 @@ const useCollection = () => {
     );
   }, []);
 
+  const markCaught = useCallback((id) => {
+    setEntries((prev) =>
+      prev[id]?.status === "caught"
+        ? prev
+        : { ...prev, [id]: { status: "caught", at: new Date().toISOString() } }
+    );
+  }, []);
+
   const toggleCaught = useCallback((id) => {
     setEntries((prev) => ({
       ...prev,
@@ -59,7 +67,7 @@ const useCollection = () => {
     };
   }, [entries]);
 
-  return { statusOf, markSeen, toggleCaught, stats };
+  return { statusOf, markSeen, markCaught, toggleCaught, stats };
 };
 
 export default useCollection;

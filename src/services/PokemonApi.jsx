@@ -107,3 +107,29 @@ export const getPokemonDetails = async (id) => {
     throw error;
   }
 };
+
+const speciesCache = new Map();
+const habitatCache = new Map();
+
+export const getSpecies = async (id) => {
+  if (speciesCache.has(id)) return speciesCache.get(id);
+  const response = await fetch(`${API_BASE}/pokemon-species/${id}`);
+  if (!response.ok) throw new Error(`Species ${id} not found`);
+  const data = await response.json();
+  speciesCache.set(id, data);
+  return data;
+};
+
+// National Dex ids of every species living in a habitat.
+export const getHabitatSpeciesIds = async (habitat) => {
+  if (habitatCache.has(habitat)) return habitatCache.get(habitat);
+  const response = await fetch(`${API_BASE}/pokemon-habitat/${habitat}`);
+  if (!response.ok) throw new Error(`Habitat ${habitat} not found`);
+  const data = await response.json();
+  const ids = data.pokemon_species
+    .map((species) => Number(species.url.match(/\/pokemon-species\/(\d+)\//)?.[1]))
+    .filter((id) => id >= 1 && id <= 1025);
+  habitatCache.set(habitat, ids);
+  return ids;
+};
+

@@ -1,0 +1,133 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.stage__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 320px);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+}
+
+.stage__art img {
+  max-width: 85%;
+  max-height: 85%;
+  /* Unknown until revealed: solid dark shape */
+  filter: brightness(0);
+  transition: filter 700ms ease, opacity 200ms ease;
+}
+
+.stage__art.is-revealed img {
+  filter: brightness(1);
+}
+
+.stage__art.is-wild img {
+  animation: stage-sway 2.4s ease-in-out infinite;
+}
+
+.stage__art.is-throwing img {
+  opacity: 0;
+}
+
+.stage__placeholder {
+  font-size: 64px;
+  font-weight: 600;
+  color: var(--border-strong);
+}
+
+.stage__ball {
+  position: absolute;
+  color: var(--text);
+}
+
+.stage__ball.is-throwing {
+  animation: stage-wiggle 460ms ease-in-out 3;
+}
+
+.stage__message {
+  min-height: 3em;
+  max-width: 40ch;
+  color: var(--text-muted);
+}
+
+.stage__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stage__identity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.stage__name {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.stage__number {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.stage__types {
+  display: flex;
+  gap: 6px;
+}
+
+.stage__difficulty {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+@keyframes stage-sway {
+  0%,
+  100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes stage-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  75% {
+    transform: rotate(16deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__art img,
+  .stage__art.is-wild img,
+  .stage__ball.is-throwing {
+    animation: none;
+    transition: none;
+  }
+}

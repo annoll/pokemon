@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, Outlet, ScrollRestoration } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import Toast from "./components/ui/Toast";
@@ -159,6 +159,14 @@ function App() {
         <Link to="/" viewTransition className="app-header__home">
           <h1>Pokedex</h1>
         </Link>
+        <nav className="app-nav" aria-label="Main">
+          <NavLink to="/" end viewTransition>
+            Pokedex
+          </NavLink>
+          <NavLink to="/explore" viewTransition>
+            Explore
+          </NavLink>
+        </nav>
       </header>
 
       <Outlet context={context} />
