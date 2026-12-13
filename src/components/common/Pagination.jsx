@@ -1,25 +1,26 @@
-const Pagination = ({ currentPage, totalPages, onPageChange, isLoading }) => {
-  return (
-    <div className={`pagination ${isLoading ? "loading" : ""}`}>
-      <button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1 || isLoading}
-      >
-        {isLoading && currentPage > 1 ? "⌛" : "Previous"}
-      </button>
+import Button from "../ui/Button";
+import "./Pagination.css";
 
-      <span>
-        Page {currentPage} of {totalPages}
-      </span>
+const Pagination = ({ currentPage, totalPages, onPageChange, isLoading }) => (
+  <nav className="pagination" aria-label="Pagination">
+    <Button
+      onClick={() => onPageChange(currentPage - 1)}
+      disabled={currentPage === 1 || isLoading}
+    >
+      Previous
+    </Button>
 
-      <button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages || isLoading}
-      >
-        {isLoading && currentPage < totalPages ? "⌛" : "Next"}
-      </button>
-    </div>
-  );
-};
+    <span className="pagination__status">
+      Page {currentPage} of {totalPages}
+    </span>
+
+    <Button
+      onClick={() => onPageChange(currentPage + 1)}
+      disabled={currentPage === totalPages || isLoading}
+    >
+      Next
+    </Button>
+  </nav>
+);
 
 export default Pagination;
