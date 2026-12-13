@@ -1,82 +1,51 @@
-import React from "react";
+import Panel from "../ui/Panel";
+import EmptyState from "../ui/EmptyState";
+import "./BattleHistory.css";
+
+const formatTime = (iso) =>
+  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 const BattleHistory = ({ battles }) => {
-  // Group battles by date
   const groupedBattles = battles.reduce((acc, battle) => {
     const date = new Date(battle.date).toLocaleDateString();
-    if (!acc[date]) {
-      acc[date] = [];
-    }
+    if (!acc[date]) acc[date] = [];
     acc[date].push(battle);
     return acc;
   }, {});
+  const groups = Object.entries(groupedBattles);
 
   return (
-    <div className="battle-history-container">
-      <h3 className="battle-history-title">
-        <span className="title-icon">⚔️</span>
-        Battle History
-        <span className="title-icon">⚔️</span>
-      </h3>
-
-      {Object.entries(groupedBattles).length > 0 ? (
-        Object.entries(groupedBattles).map(([date, dailyBattles]) => (
-          <div key={date} className="daily-battles">
-            <div className="battle-date-header">
-              {date}
-              <span className="battle-count">
-                {dailyBattles.length} battles
-              </span>
+    <Panel title="History">
+      {groups.length > 0 ? (
+        groups.map(([date, dailyBattles]) => (
+          <div key={date} className="history-day">
+            <div className="history-day__header">
+              <span>{date}</span>
+              <span>{dailyBattles.length} battles</span>
             </div>
-            <div className="battle-list">
+            <ul className="history-day__list">
               {dailyBattles.map((battle, index) => (
-                <div key={index} className="battle-card">
-                  <div className="battle-participants">
-                    <span
-                      className={`pokemon-name ${
-                        battle.winner === battle.pokemon1 ? "winner" : ""
-                      }`}
-                    >
-                      {battle.pokemon1}
+                <li key={index} className="history-item">
+                  <span className="history-item__match">
+                    {battle.pokemon1} vs {battle.pokemon2}
+                  </span>
+                  <span className="history-item__result">
+                    {battle.winner === "draw"
+                      ? "Draw"
+                      : `${battle.winner} won`}
+                    <span className="history-item__time">
+                      {formatTime(battle.date)}
                     </span>
-                    <span className="vs">VS</span>
-                    <span
-                      className={`pokemon-name ${
-                        battle.winner === battle.pokemon2 ? "winner" : ""
-                      }`}
-                    >
-                      {battle.pokemon2}
-                    </span>
-                  </div>
-                  <div className="battle-result">
-                    <div
-                      className={`outcome ${
-                        battle.winner === "draw" ? "draw" : "victory"
-                      }`}
-                    >
-                      {battle.winner === "draw"
-                        ? "Draw"
-                        : `Winner: ${battle.winner}`}
-                    </div>
-                    <div className="battle-time">
-                      {new Date(battle.date).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </div>
-                  </div>
-                </div>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))
       ) : (
-        <div className="no-battles">
-          <img src="/no-battles.png" alt="No battles yet" />
-          <p>No battles recorded yet</p>
-        </div>
+        <EmptyState>No battles recorded yet.</EmptyState>
       )}
-    </div>
+    </Panel>
   );
 };
 

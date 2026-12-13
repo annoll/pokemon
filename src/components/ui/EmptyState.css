@@ -1,0 +1,7 @@
+.ui-empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
