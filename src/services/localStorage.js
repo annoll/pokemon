@@ -2,6 +2,7 @@ const LOCAL_STORAGE_KEYS = {
   TEAM: "pokemon-team",
   FAVORITES: "pokemon-favorites",
   COLLECTION: "pokedex-collection",
+  TRAINER_NAME: "pokedex-trainer-name",
 };
 
 export const storageService = {
@@ -60,5 +61,11 @@ export const storageService = {
       JSON.stringify(collection)
     );
     return collection;
+  },
+
+  getTrainerName: () => localStorage.getItem(LOCAL_STORAGE_KEYS.TRAINER_NAME) ?? "",
+
+  saveTrainerName: (name) => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.TRAINER_NAME, name);
   },
 };

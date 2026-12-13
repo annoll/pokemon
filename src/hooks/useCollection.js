@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { storageService } from "../services/localStorage";
-import { GENERATIONS, TOTAL_POKEMON } from "../data/generations";
+import { buildCollectionStats } from "../utils/collectionStats";
 
 // Collection state: which Pokemon the user has seen or caught.
 const useCollection = () => {
@@ -46,26 +46,7 @@ const useCollection = () => {
     [entries]
   );
 
-  const stats = useMemo(() => {
-    const ids = Object.keys(entries)
-      .map(Number)
-      .filter((id) => id >= 1 && id <= TOTAL_POKEMON);
-    const caught = ids.filter((id) => entries[id].status === "caught");
-    return {
-      total: TOTAL_POKEMON,
-      caught: caught.length,
-      seen: ids.length,
-      byGeneration: GENERATIONS.map((gen) => {
-        const inGen = (id) => id >= gen.start && id <= gen.end;
-        return {
-          ...gen,
-          total: gen.end - gen.start + 1,
-          caught: caught.filter(inGen).length,
-          seen: ids.filter(inGen).length,
-        };
-      }),
-    };
-  }, [entries]);
+  const stats = useMemo(() => buildCollectionStats(entries), [entries]);
 
   return { statusOf, markSeen, markCaught, toggleCaught, stats };
 };

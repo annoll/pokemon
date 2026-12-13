@@ -4,7 +4,7 @@ import "./CollectionPanel.css";
 const RADIUS = 34;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const CollectionPanel = ({ stats }) => {
+const CollectionPanel = ({ stats, showSeen = true }) => {
   const ratio = stats.total ? stats.caught / stats.total : 0;
   const rounded = Math.round(ratio * 100);
   const percent = stats.caught > 0 && rounded === 0 ? "<1" : rounded;
@@ -37,10 +37,12 @@ const CollectionPanel = ({ stats }) => {
               {stats.caught} <span>/ {stats.total}</span>
             </dd>
           </div>
-          <div>
-            <dt>Seen</dt>
-            <dd>{stats.seen}</dd>
-          </div>
+          {showSeen && (
+            <div>
+              <dt>Seen</dt>
+              <dd>{stats.seen}</dd>
+            </div>
+          )}
         </dl>
       </div>
 

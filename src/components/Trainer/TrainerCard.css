@@ -1,0 +1,25 @@
+.trainer-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.trainer-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.trainer-card__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.trainer-card__name {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

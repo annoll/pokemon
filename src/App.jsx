@@ -142,6 +142,7 @@ function App() {
   };
 
   const context = {
+    showToast,
     query,
     setQuery,
     handleSearch,
@@ -177,6 +178,9 @@ function App() {
           </NavLink>
           <NavLink to="/explore" viewTransition>
             Explore
+          </NavLink>
+          <NavLink to="/trainer" viewTransition>
+            Trainer
           </NavLink>
           <button
             type="button"
