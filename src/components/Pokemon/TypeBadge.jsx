@@ -1,35 +1,28 @@
-import React from "react";
+import Chip from "../ui/Chip";
 
 const typeColors = {
   normal: "#A8A878",
-  fire: "#F08030",
-  water: "#6890F0",
-  electric: "#F8D030",
-  grass: "#78C850",
-  ice: "#98D8D8",
+  fire: "#E2692F",
+  water: "#3F7FD9",
+  electric: "#E0B81F",
+  grass: "#4C9A5B",
+  ice: "#6FC3C3",
   fighting: "#C03028",
-  poison: "#A040A0",
-  ground: "#E0C068",
-  flying: "#A890F0",
-  psychic: "#F85888",
-  bug: "#A8B820",
-  rock: "#B8A038",
+  poison: "#8E5BB5",
+  ground: "#C9A24A",
+  flying: "#6F8BD6",
+  psychic: "#E8517E",
+  bug: "#8A9A1E",
+  rock: "#A38C2E",
   ghost: "#705898",
   dragon: "#7038F8",
   dark: "#705848",
-  steel: "#B8B8D0",
-  fairy: "#EE99AC",
+  steel: "#9A9AB8",
+  fairy: "#D9788F",
 };
 
-const TypeBadge = ({ type }) => {
-  return (
-    <span
-      className="type-badge"
-      style={{ backgroundColor: typeColors[type] || "#777" }}
-    >
-      {type}
-    </span>
-  );
-};
+const TypeBadge = ({ type }) => (
+  <Chip color={typeColors[type] || "#777"}>{type}</Chip>
+);
 
 export default TypeBadge;
