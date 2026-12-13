@@ -1,10 +1,14 @@
-import React from "react";
+import Button from "../ui/Button";
+import Chip from "../ui/Chip";
 import TypeBadge from "./TypeBadge";
+import "./PokemonDetails.css";
+
+const MAX_BASE_STAT = 255;
 
 const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
   if (!pokemon) return null;
 
-  // Calculate Pokemon height in feet/inches and weight in lbs
+  // Height in feet/inches and weight in lbs, alongside the metric values
   const heightInMeters = pokemon.height / 10;
   const heightInFeet = Math.floor(heightInMeters * 3.28084);
   const heightInInches = Math.round(
@@ -14,122 +18,112 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
   const weightInLbs = (weightInKg * 2.20462).toFixed(1);
 
   return (
-    <div className="modal-overlay">
-      <div className="pokemon-details-container">
-        <div className="pokemon-details-card">
-          {/* Header with Pokemon name and ID */}
-          <div className="pokemon-header">
-            <h2 className="pokemon-name">
-              {pokemon.name}
-              <span className="pokemon-id">
-                #{pokemon.id.toString().padStart(3, "0")}
-              </span>
-            </h2>
-            <button className="close-button" onClick={onClose}>
-              &times;
-            </button>
+    <div className="details-overlay">
+      <div
+        className="details"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="details-title"
+      >
+        <header className="details__header">
+          <h2 id="details-title" className="details__title">
+            {pokemon.name}
+            <span className="details__id">
+              #{pokemon.id.toString().padStart(3, "0")}
+            </span>
+          </h2>
+          <button
+            type="button"
+            className="details__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div className="details__body">
+          <div className="details__summary">
+            <div className="details__art">
+              <img
+                src={
+                  pokemon.sprites.other["official-artwork"].front_default ||
+                  pokemon.sprites.front_default
+                }
+                alt={pokemon.name}
+              />
+            </div>
+
+            <div className="details__types">
+              {pokemon.types.map((type) => (
+                <TypeBadge key={type.slot} type={type.type.name} />
+              ))}
+            </div>
+
+            <dl className="details__facts">
+              <div className="details__fact">
+                <dt>Height</dt>
+                <dd>
+                  {heightInFeet}'{heightInInches}" ({heightInMeters}m)
+                </dd>
+              </div>
+              <div className="details__fact">
+                <dt>Weight</dt>
+                <dd>
+                  {weightInLbs} lbs ({weightInKg}kg)
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Main content */}
-          <div className="pokemon-content">
-            {/* Left side - Image and basic info */}
-            <div className="pokemon-image-section">
-              <div className="pokemon-image-container">
-                <img
-                  src={
-                    pokemon.sprites.other["official-artwork"].front_default ||
-                    pokemon.sprites.front_default
-                  }
-                  alt={pokemon.name}
-                  className="pokemon-image"
-                />
-              </div>
+          <div className="details__info">
+            <section>
+              <h3 className="details__section-title">Base stats</h3>
+              <ul className="stats">
+                {pokemon.stats.map((stat) => (
+                  <li key={stat.stat.name} className="stats__row">
+                    <span className="stats__name">
+                      {stat.stat.name.replace("-", " ")}
+                    </span>
+                    <span className="stats__value">{stat.base_stat}</span>
+                    <span className="stats__track">
+                      <span
+                        className="stats__bar"
+                        style={{
+                          width: `${(stat.base_stat / MAX_BASE_STAT) * 100}%`,
+                        }}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-              <div className="pokemon-types">
-                {pokemon.types.map((type) => (
-                  <TypeBadge key={type.slot} type={type.type.name} />
+            <section>
+              <h3 className="details__section-title">Abilities</h3>
+              <div className="details__abilities">
+                {pokemon.abilities.map((ability) => (
+                  <Chip key={ability.ability.name}>
+                    {ability.ability.name.replace("-", " ")}
+                    {ability.is_hidden && " (hidden)"}
+                  </Chip>
                 ))}
               </div>
-
-              <div className="pokemon-physical">
-                <div className="physical-stat">
-                  <span className="stat-label">Height</span>
-                  <span className="stat-value">
-                    {heightInFeet}'{heightInInches}" ({heightInMeters}m)
-                  </span>
-                </div>
-                <div className="physical-stat">
-                  <span className="stat-label">Weight</span>
-                  <span className="stat-value">
-                    {weightInLbs} lbs ({weightInKg}kg)
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right side - Stats and abilities */}
-            <div className="pokemon-stats-section">
-              {/* Stats */}
-              <div className="stats-container">
-                <h3 className="section-title">
-                  <span className="title-icon">⚔️</span>
-                  Base Stats
-                </h3>
-                <div className="stats-grid">
-                  {pokemon.stats.map((stat) => (
-                    <div key={stat.stat.name} className="stat-item">
-                      <div className="stat-info">
-                        <span className="stat-name">
-                          {stat.stat.name.replace("-", " ")}
-                        </span>
-                        <span className="stat-value">{stat.base_stat}</span>
-                      </div>
-                      <div className="stat-bar-container">
-                        <div
-                          className="stat-bar"
-                          style={{ width: `${(stat.base_stat / 255) * 100}%` }}
-                          data-value={stat.base_stat}
-                        ></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Abilities */}
-              <div className="abilities-container">
-                <h3 className="section-title">
-                  <span className="title-icon">✨</span>
-                  Abilities
-                </h3>
-                <div className="abilities-grid">
-                  {pokemon.abilities.map((ability) => (
-                    <div key={ability.ability.name} className="ability-item">
-                      {ability.ability.name.replace("-", " ")}
-                      {ability.is_hidden && (
-                        <span className="hidden-tag">Hidden</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer with add to team button */}
-          <div className="pokemon-footer">
-            <button
-              className="add-to-team-button"
-              onClick={() => {
-                onAddToTeam(pokemon);
-                onClose();
-              }}
-            >
-              <span className="pokeball-icon"></span>
-              Add to Team
-            </button>
+            </section>
           </div>
         </div>
+
+        <footer className="details__footer">
+          <Button
+            variant="primary"
+            onClick={() => {
+              onAddToTeam(pokemon);
+              onClose();
+            }}
+          >
+            Add to Team
+          </Button>
+        </footer>
       </div>
     </div>
   );

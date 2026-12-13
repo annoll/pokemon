@@ -1,4 +1,5 @@
-import React from "react";
+import Button from "../ui/Button";
+import "./SearchBar.css";
 
 const SearchBar = ({ query, setQuery, onSearch }) => {
   const handleSubmit = (e) => {
@@ -9,12 +10,16 @@ const SearchBar = ({ query, setQuery, onSearch }) => {
   return (
     <form onSubmit={handleSubmit} className="search-bar">
       <input
-        type="text"
+        type="search"
+        className="search-bar__input"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search Pokemon..."
+        placeholder="Search by name"
+        aria-label="Search Pokemon"
       />
-      <button type="submit">Search</button>
+      <Button type="submit" variant="primary">
+        Search
+      </Button>
     </form>
   );
 };

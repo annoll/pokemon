@@ -232,12 +232,12 @@ function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>Pokemon Simulator</h1>
+      <header className="app-header">
+        <h1>Pokedex</h1>
       </header>
 
-      <div className="main-content">
-        <div className="search-section">
+      <div className="app-main">
+        <div className="app-search">
           <SearchBar
             query={query}
             setQuery={setQuery}
@@ -245,10 +245,7 @@ function App() {
             disabled={isLoading}
           />
           {isLoading ? (
-            <div className="loading-indicator">
-              <div className="pokeball-loading"></div>
-              <p>Loading Pokemon...</p>
-            </div>
+            <p className="app-status">Loading Pokemon...</p>
           ) : (
             <PokemonList
               pokemonList={pokemonList}
@@ -263,7 +260,7 @@ function App() {
           )}
         </div>
 
-        <div className="team-section">
+        <div className="app-sidebar">
           <TeamRoster
             team={team}
             onRemove={handleRemoveFromTeam}

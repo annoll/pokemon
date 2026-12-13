@@ -1,0 +1,21 @@
+/* Base: reset and page defaults. Colors and fonts come from tokens.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+button,
+input {
+  font-family: inherit;
+}
