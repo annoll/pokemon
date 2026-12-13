@@ -5,6 +5,8 @@ import PokemonSkeleton from "../components/Pokemon/PokemonSkeleton";
 import TeamRoster from "../components/Team/TeamRoster";
 import ComparePanel from "../components/Compare/ComparePanel";
 import FavoritesList from "../components/Favorites/FavoritesList";
+import GenerationTabs from "../components/common/GenerationTabs";
+import CollectionPanel from "../components/Collection/CollectionPanel";
 
 const HomePage = () => {
   const {
@@ -17,6 +19,9 @@ const HomePage = () => {
     currentPage,
     totalPages,
     handlePageChange,
+    generation,
+    handleSelectGeneration,
+    collection,
     team,
     favorites,
     compare,
@@ -38,6 +43,10 @@ const HomePage = () => {
           onSearch={handleSearch}
           disabled={isLoading}
         />
+        <GenerationTabs
+          selected={generation}
+          onSelect={handleSelectGeneration}
+        />
         {isLoading ? (
           <PokemonSkeleton count={limit} />
         ) : (
@@ -51,11 +60,13 @@ const HomePage = () => {
             favorites={favorites}
             onCompare={toggleCompare}
             compareIds={compareIds}
+            statusOf={collection.statusOf}
           />
         )}
       </div>
 
       <div className="app-sidebar">
+        <CollectionPanel stats={collection.stats} />
         <TeamRoster
           team={team}
           onRemove={handleRemoveFromTeam}

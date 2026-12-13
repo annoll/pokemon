@@ -12,6 +12,7 @@ const PokemonList = ({
   favorites,
   onCompare,
   compareIds,
+  statusOf,
 }) => {
   return (
     <div className="pokemon-list">
@@ -25,6 +26,7 @@ const PokemonList = ({
             isFavorite={favorites.some((fav) => fav.id === pokemon.id)}
             onCompare={onCompare}
             isComparing={compareIds.includes(pokemon.id)}
+            isCaught={statusOf(pokemon.id) === "caught"}
           />
         ))}
       </div>

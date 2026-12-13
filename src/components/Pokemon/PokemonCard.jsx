@@ -11,12 +11,14 @@ const PokemonCard = ({
   isFavorite,
   onCompare,
   isComparing,
+  isCaught,
 }) => {
   const number = `#${String(pokemon.id).padStart(3, "0")}`;
 
   return (
     <Card as="article" className="pokemon-card">
       <div className="pokemon-card__media">
+        {isCaught && <span className="pokemon-card__caught">Caught</span>}
         <Link
           to={`/pokemon/${pokemon.id}`}
           viewTransition

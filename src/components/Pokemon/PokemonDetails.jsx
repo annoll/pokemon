@@ -15,6 +15,8 @@ const PokemonDetails = ({
   isFavorite,
   onCompare,
   isComparing,
+  status,
+  onToggleCaught,
 }) => {
   // Height in feet/inches and weight in lbs, alongside the metric values
   const heightInMeters = pokemon.height / 10;
@@ -61,6 +63,11 @@ const PokemonDetails = ({
               #{pokemon.id.toString().padStart(3, "0")}
             </span>
           </h2>
+          {status !== "unseen" && (
+            <span className={`details__status details__status--${status}`}>
+              {status === "caught" ? "Caught" : "Seen"}
+            </span>
+          )}
         </header>
 
         <div className="details__body">
@@ -136,6 +143,9 @@ const PokemonDetails = ({
         </div>
 
         <footer className="details__footer">
+          <Button onClick={onToggleCaught} aria-pressed={status === "caught"}>
+            {status === "caught" ? "Caught" : "Mark as caught"}
+          </Button>
           <Button
             onClick={() => onToggleFavorite(pokemon)}
             aria-pressed={isFavorite}

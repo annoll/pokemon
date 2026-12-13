@@ -3,6 +3,8 @@ import { Link, Outlet, ScrollRestoration } from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import Toast from "./components/ui/Toast";
+import useCollection from "./hooks/useCollection";
+import { getGeneration } from "./data/generations";
 import { debounce } from "lodash";
 import "./App.css";
 
@@ -15,6 +17,8 @@ function App() {
   const [team, setTeam] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [compare, setCompare] = useState([]);
+  const [generation, setGeneration] = useState(null);
+  const collection = useCollection();
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -46,12 +50,17 @@ function App() {
   // Fetch Pokemon data
   useEffect(() => {
     fetchPokemon();
-  }, [currentPage, query]);
+  }, [currentPage, query, generation]);
 
   const fetchPokemon = async () => {
     setIsLoading(true);
     try {
-      const { results, count } = await searchPokemon(query, currentPage, limit);
+      const { results, count } = await searchPokemon(
+        query,
+        currentPage,
+        limit,
+        getGeneration(generation)
+      );
       setPokemonList(results);
       setTotalPages(Math.ceil(count / limit));
     } catch (error) {
@@ -64,6 +73,11 @@ function App() {
     setCurrentPage(1);
     fetchPokemon();
   }, 300);
+
+  const handleSelectGeneration = (id) => {
+    setGeneration(id);
+    setCurrentPage(1);
+  };
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -126,6 +140,9 @@ function App() {
     currentPage,
     totalPages,
     handlePageChange,
+    generation,
+    handleSelectGeneration,
+    collection,
     team,
     favorites,
     compare,

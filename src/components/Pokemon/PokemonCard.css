@@ -99,3 +99,16 @@
   width: var(--tap-target);
   padding: 0;
 }
+
+.pokemon-card__caught {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}

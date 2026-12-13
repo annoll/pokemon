@@ -13,6 +13,7 @@ const PokemonPage = () => {
     pokemonList,
     favorites,
     compare,
+    collection,
     handleAddToTeam,
     toggleFavorite,
     toggleCompare,
@@ -35,6 +36,13 @@ const PokemonPage = () => {
       cancelled = true;
     };
   }, [pokemonId, fromList]);
+
+  // Opening a Pokemon counts as seeing it.
+  const { markSeen } = collection;
+  const shownId = pokemon?.id;
+  useEffect(() => {
+    if (shownId) markSeen(shownId);
+  }, [shownId, markSeen]);
 
   const prevId = pokemonId > 1 ? pokemonId - 1 : null;
   const nextId = pokemonId + 1;
@@ -69,6 +77,8 @@ const PokemonPage = () => {
       isFavorite={favorites.some((f) => f.id === pokemon.id)}
       onCompare={toggleCompare}
       isComparing={compare.some((p) => p.id === pokemon.id)}
+      status={collection.statusOf(pokemon.id)}
+      onToggleCaught={() => collection.toggleCaught(pokemon.id)}
     />
   );
 };

@@ -1,6 +1,7 @@
 const LOCAL_STORAGE_KEYS = {
   TEAM: "pokemon-team",
   FAVORITES: "pokemon-favorites",
+  COLLECTION: "pokedex-collection",
 };
 
 export const storageService = {
@@ -41,5 +42,23 @@ export const storageService = {
       LOCAL_STORAGE_KEYS.FAVORITES,
       JSON.stringify(newFavorites)
     );
+  },
+
+  // Collection methods: { [pokemonId]: { status: "seen" | "caught", at: ISO date } }
+  getCollection: () => {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.COLLECTION);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  },
+
+  saveCollection: (collection) => {
+    localStorage.setItem(
+      LOCAL_STORAGE_KEYS.COLLECTION,
+      JSON.stringify(collection)
+    );
+    return collection;
   },
 };

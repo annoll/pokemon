@@ -3,12 +3,20 @@ const API_BASE = "https://pokeapi.co/api/v2";
 // Cache for storing already fetched Pokemon details
 const pokemonCache = new Map();
 
-export const searchPokemon = async (query, page = 1, limit = 20) => {
+const idFromUrl = (url) => Number(url.match(/\/pokemon\/(\d+)\//)?.[1]);
+
+// range: optional { start, end } of National Dex ids (a generation).
+export const searchPokemon = async (query, page = 1, limit = 20, range = null) => {
+  const inRange = (id) => !range || (id >= range.start && id <= range.end);
+
   try {
     // If empty query, return paginated results
     if (!query) {
-      const offset = (page - 1) * limit;
-      const cacheKey = `page-${page}-limit-${limit}`;
+      const offset = (range ? range.start - 1 : 0) + (page - 1) * limit;
+      const pageLimit = range
+        ? Math.max(0, Math.min(limit, range.end - offset))
+        : limit;
+      const cacheKey = `page-${offset}-limit-${pageLimit}`;
 
       // Check cache first
       if (pokemonCache.has(cacheKey)) {
@@ -16,7 +24,7 @@ export const searchPokemon = async (query, page = 1, limit = 20) => {
       }
 
       const response = await fetch(
-        `${API_BASE}/pokemon?offset=${offset}&limit=${limit}`
+        `${API_BASE}/pokemon?offset=${offset}&limit=${pageLimit}`
       );
       const data = await response.json();
 
@@ -33,7 +41,10 @@ export const searchPokemon = async (query, page = 1, limit = 20) => {
         })
       );
 
-      const result = { results: detailedPokemon, count: data.count };
+      const result = {
+        results: detailedPokemon,
+        count: range ? range.end - range.start + 1 : data.count,
+      };
       pokemonCache.set(cacheKey, result); // Cache entire page
       return result;
     }
@@ -46,7 +57,7 @@ export const searchPokemon = async (query, page = 1, limit = 20) => {
       );
       if (exactResponse.ok) {
         const exactData = await exactResponse.json();
-        return { results: [exactData], count: 1 };
+        if (inRange(exactData.id)) return { results: [exactData], count: 1 };
       }
     } catch (e) {
       // If exact match fails, proceed with partial search
@@ -57,7 +68,8 @@ export const searchPokemon = async (query, page = 1, limit = 20) => {
     const allData = await allResponse.json();
 
     const filtered = allData.results.filter((pokemon) =>
-      pokemon.name.includes(query.toLowerCase())
+      pokemon.name.includes(query.toLowerCase()) &&
+      inRange(idFromUrl(pokemon.url))
     );
 
     // Get details for the filtered results (using cache where possible)
