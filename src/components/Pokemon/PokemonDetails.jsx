@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import TypeBadge from "./TypeBadge";
@@ -5,7 +6,24 @@ import "./PokemonDetails.css";
 
 const MAX_BASE_STAT = 255;
 
-const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
+const PokemonDetails = ({ pokemon, onClose, onAddToTeam, onPrev, onNext }) => {
+  const closeRef = useRef(null);
+
+  // Esc closes, arrow keys move between Pokemon, focus starts on Close.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft" && onPrev) onPrev();
+      if (e.key === "ArrowRight" && onNext) onNext();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose, onPrev, onNext]);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+
   if (!pokemon) return null;
 
   // Height in feet/inches and weight in lbs, alongside the metric values
@@ -18,7 +36,12 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
   const weightInLbs = (weightInKg * 2.20462).toFixed(1);
 
   return (
-    <div className="details-overlay">
+    <div
+      className="details-overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         className="details"
         role="dialog"
@@ -35,6 +58,7 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
           <button
             type="button"
             className="details__close"
+            ref={closeRef}
             onClick={onClose}
             aria-label="Close"
           >
@@ -114,6 +138,14 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
         </div>
 
         <footer className="details__footer">
+          <div className="details__nav">
+            <Button onClick={onPrev} disabled={!onPrev}>
+              Previous
+            </Button>
+            <Button onClick={onNext} disabled={!onNext}>
+              Next
+            </Button>
+          </div>
           <Button
             variant="primary"
             onClick={() => {

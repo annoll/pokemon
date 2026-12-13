@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import SearchBar from "./components/common/SearchBar";
 import PokemonList from "./components/Pokemon/PokemonList";
 import PokemonDetails from "./components/Pokemon/PokemonDetails";
+import PokemonSkeleton from "./components/Pokemon/PokemonSkeleton";
+import Toast from "./components/ui/Toast";
 import TeamRoster from "./components/Team/TeamRoster";
 import BattleArena from "./components/Battle/BattleArena";
 import FavoritesList from "./components/Favorites/FavoritesList";
@@ -26,7 +28,16 @@ function App() {
   const [favorites, setFavorites] = useState([]);
   const [battleHistory, setBattleHistory] = useState([]);
 
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+
   const limit = 12;
+
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  };
 
   // Load initial data from localStorage
   useEffect(() => {
@@ -80,15 +91,18 @@ function App() {
   };
 
   const handleAddToTeam = (pokemon) => {
-    if (team.length >= 6) {
-      alert("Your team is already full (max 6 Pokemon)");
+    if (team.some((p) => p.id === pokemon.id)) {
+      showToast(`${pokemon.name} is already in your team`);
       return;
     }
-    if (!team.some((p) => p.id === pokemon.id)) {
-      const newTeam = [...team, pokemon];
-      setTeam(newTeam);
-      storageService.saveTeam(newTeam);
+    if (team.length >= 6) {
+      showToast("Your team is full (max 6). Remove someone first.");
+      return;
     }
+    const newTeam = [...team, pokemon];
+    setTeam(newTeam);
+    storageService.saveTeam(newTeam);
+    showToast(`${pokemon.name} added to your team`);
   };
 
   const handleRemoveFromTeam = (pokemon) => {
@@ -230,6 +244,11 @@ function App() {
     setIsLoading(false);
   };
 
+  // Position of the open Pokemon in the current page (-1 when opened from Favorites)
+  const selectedIndex = selectedPokemon
+    ? pokemonList.findIndex((p) => p.id === selectedPokemon.id)
+    : -1;
+
   return (
     <div className="app">
       <header className="app-header">
@@ -245,7 +264,7 @@ function App() {
             disabled={isLoading}
           />
           {isLoading ? (
-            <p className="app-status">Loading Pokemon...</p>
+            <PokemonSkeleton count={limit} />
           ) : (
             <PokemonList
               pokemonList={pokemonList}
@@ -292,11 +311,22 @@ function App() {
         <PokemonDetails
           pokemon={selectedPokemon}
           onClose={handleCloseDetails}
+          onPrev={
+            selectedIndex > 0
+              ? () => setSelectedPokemon(pokemonList[selectedIndex - 1])
+              : undefined
+          }
+          onNext={
+            selectedIndex >= 0 && selectedIndex < pokemonList.length - 1
+              ? () => setSelectedPokemon(pokemonList[selectedIndex + 1])
+              : undefined
+          }
           onAddToTeam={handleAddToTeam}
           onToggleFavorite={toggleFavorite}
           isFavorite={favorites.some((fav) => fav.id === selectedPokemon.id)}
         />
       )}
+      <Toast message={toast} />
     </div>
   );
 }
