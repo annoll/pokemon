@@ -50,14 +50,14 @@ const DailyEncounter = ({ statusOf }) => {
           {revealed && pokemon ? pokemon.name : "Who's that Pokemon?"}
         </h2>
         <p className="daily__text">{text}</p>
-        <Link
-          to="/explore?daily=1"
-          viewTransition
-          className="ui-button ui-button--primary daily__cta"
-        >
-          {caught ? "Encounter again" : "Find it"}
-        </Link>
       </div>
+      <Link
+        to="/explore?daily=1"
+        viewTransition
+        className="ui-button ui-button--primary daily__cta"
+      >
+        {caught ? "Again" : "Find it"}
+      </Link>
     </section>
   );
 };

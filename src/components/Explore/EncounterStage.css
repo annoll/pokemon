@@ -100,6 +100,21 @@
   gap: var(--space-2);
 }
 
+@media (max-width: 640px) {
+  .stage__art {
+    width: min(100%, 240px);
+  }
+
+  /* Keep the main action in thumb reach, above the tab bar */
+  .stage__actions {
+    position: sticky;
+    bottom: calc(var(--tabbar-height) + var(--space-3));
+    z-index: 5;
+    padding: var(--space-3) 0;
+    background: var(--surface);
+  }
+}
+
 @keyframes stage-sway {
   0%,
   100% {

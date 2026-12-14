@@ -66,7 +66,8 @@
 
 @media (max-width: 480px) {
   .app {
-    padding: var(--space-5) var(--space-4) var(--space-8);
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) calc(var(--tabbar-height) + var(--space-6));
   }
 
   .app-nav {
@@ -103,22 +104,39 @@
   min-width: 0;
 }
 
+/* Collection toggle (tablet): a menu button, not a page tab */
 .app-nav__panel {
   display: none;
+  gap: var(--space-1);
   min-height: var(--tap-target);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
+  margin-left: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-left: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
 }
 
+.app-nav__chevron {
+  transition: transform 150ms ease;
+}
+
+.app-nav__panel[aria-expanded="true"] .app-nav__chevron {
+  transform: rotate(180deg);
+}
+
 .app-nav__panel[aria-expanded="true"] {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.app-sidebar__close {
+  display: none;
 }
 
 @media (max-width: 1099px) {
@@ -127,21 +145,101 @@
     align-items: stretch;
   }
 
+  /* Collection becomes a full-screen sheet instead of hiding below the page */
   .app-sidebar {
     display: none;
-    position: static;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
     flex: none;
-    width: 100%;
     max-height: none;
-    overflow: visible;
+    padding: var(--space-4);
+    overflow-y: auto;
+    background: var(--bg);
   }
 
   .app-sidebar.is-open {
     display: flex;
   }
 
+  .app-sidebar__close {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    min-height: var(--tap-target);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
   .app-nav__panel {
     display: inline-flex;
     align-items: center;
+  }
+}
+
+.tabbar {
+  display: none;
+}
+
+/* Phones: main navigation moves to a bottom tab bar */
+@media (max-width: 640px) {
+  .app {
+    padding-bottom: calc(var(--tabbar-height) + var(--space-6));
+  }
+
+  .app-header .app-nav {
+    display: none;
+  }
+
+  .app-sidebar {
+    bottom: var(--tabbar-height);
+  }
+
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    height: var(--tabbar-height);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tabbar a,
+  .tabbar button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    background: transparent;
+    color: var(--text-subtle);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .tabbar a.active,
+  .tabbar button.is-active {
+    color: var(--accent);
+  }
+
+  .tabbar a:focus-visible,
+  .tabbar button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
   }
 }

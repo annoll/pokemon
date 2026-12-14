@@ -78,7 +78,6 @@ const PokemonPage = () => {
       onCompare={toggleCompare}
       isComparing={compare.some((p) => p.id === pokemon.id)}
       status={collection.statusOf(pokemon.id)}
-      onToggleCaught={() => collection.toggleCaught(pokemon.id)}
     />
   );
 };

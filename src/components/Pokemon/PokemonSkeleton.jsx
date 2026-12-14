@@ -10,7 +10,6 @@ const PokemonSkeleton = ({ count = 12 }) => (
           <div className="skeleton skeleton-card__line skeleton-card__line--short" />
           <div className="skeleton skeleton-card__line" />
         </div>
-        <div className="skeleton skeleton-card__button" />
       </div>
     ))}
   </div>

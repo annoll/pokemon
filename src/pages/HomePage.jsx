@@ -20,9 +20,6 @@ const HomePage = () => {
     handleSelectGeneration,
     collection,
     favorites,
-    compare,
-    handleAddToTeam,
-    toggleCompare,
     toggleFavorite,
   } = useOutletContext();
 
@@ -44,11 +41,8 @@ const HomePage = () => {
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={handlePageChange}
-          onAddToTeam={handleAddToTeam}
           onToggleFavorite={toggleFavorite}
           favorites={favorites}
-          onCompare={toggleCompare}
-          compareIds={compare.map((p) => p.id)}
           statusOf={collection.statusOf}
         />
       )}

@@ -1,8 +1,8 @@
 .daily {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -13,8 +13,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 128px;
-  height: 128px;
+  width: 72px;
+  height: 72px;
   border-radius: var(--radius-md);
   background: var(--surface-muted);
 }
@@ -31,16 +31,16 @@
 }
 
 .daily__placeholder {
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--border-strong);
 }
 
 .daily__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  gap: 2px;
   min-width: 0;
 }
 
@@ -53,19 +53,33 @@
 }
 
 .daily__title {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
   text-transform: capitalize;
 }
 
 .daily__text {
   color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
-@media (max-width: 480px) {
+.daily__cta {
+  flex: none;
+}
+
+@media (max-width: 640px) {
   .daily {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .daily__art {
+    width: 56px;
+    height: 56px;
+  }
+
+  .daily__text {
+    display: none;
   }
 }
 
