@@ -6,8 +6,10 @@ const PokemonSkeleton = ({ count = 12 }) => (
     {Array.from({ length: count }, (_, i) => (
       <div key={i} className="skeleton-card">
         <div className="skeleton skeleton-card__media" />
-        <div className="skeleton skeleton-card__line skeleton-card__line--short" />
-        <div className="skeleton skeleton-card__line" />
+        <div className="skeleton-card__body">
+          <div className="skeleton skeleton-card__line skeleton-card__line--short" />
+          <div className="skeleton skeleton-card__line" />
+        </div>
         <div className="skeleton skeleton-card__button" />
       </div>
     ))}
