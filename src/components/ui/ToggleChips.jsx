@@ -1,8 +1,13 @@
 import "./ToggleChips.css";
 
 // A row of toggle buttons (aria-pressed). options: [{ value, label, title? }]
-const ToggleChips = ({ options, selected, onSelect, label }) => (
-  <div className="toggle-chips" role="group" aria-label={label}>
+// wrap: lay chips out on several lines instead of scrolling sideways
+const ToggleChips = ({ options, selected, onSelect, label, wrap = false }) => (
+  <div
+    className={`toggle-chips ${wrap ? "toggle-chips--wrap" : ""}`}
+    role="group"
+    aria-label={label}
+  >
     {options.map((option) => (
       <button
         key={option.value ?? "all"}

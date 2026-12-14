@@ -2,9 +2,19 @@ import { Link } from "react-router";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import TypeBadge from "./TypeBadge";
+import { primaryTypeColor } from "../../utils/typeColors";
 import "./PokemonDetails.css";
 
 const MAX_BASE_STAT = 255;
+
+const STAT_LABELS = {
+  hp: "HP",
+  attack: "Attack",
+  defense: "Defense",
+  "special-attack": "Sp. Atk",
+  "special-defense": "Sp. Def",
+  speed: "Speed",
+};
 
 const PokemonDetails = ({
   pokemon,
@@ -16,7 +26,6 @@ const PokemonDetails = ({
   onCompare,
   isComparing,
   status,
-  onToggleCaught,
 }) => {
   // Height in feet/inches and weight in lbs, alongside the metric values
   const heightInMeters = pokemon.height / 10;
@@ -28,10 +37,13 @@ const PokemonDetails = ({
   const weightInLbs = (weightInKg * 2.20462).toFixed(1);
 
   return (
-    <article className="details">
+    <article
+      className="details"
+      style={{ "--tint": primaryTypeColor(pokemon) }}
+    >
       <nav className="details__top" aria-label="Pokemon navigation">
         <Link to="/" viewTransition className="details__back">
-          All Pokemon
+          <span aria-hidden="true">←</span> All
         </Link>
         <div className="details__nav">
           {prevId ? (
@@ -40,17 +52,19 @@ const PokemonDetails = ({
               viewTransition
               className="details__step"
             >
-              Previous
+              <span aria-hidden="true">‹</span> Prev
             </Link>
           ) : (
-            <span className="details__step is-disabled">Previous</span>
+            <span className="details__step is-disabled">
+              <span aria-hidden="true">‹</span> Prev
+            </span>
           )}
           <Link
             to={`/pokemon/${nextId}`}
             viewTransition
             className="details__step"
           >
-            Next
+            Next <span aria-hidden="true">›</span>
           </Link>
         </div>
       </nav>
@@ -112,7 +126,7 @@ const PokemonDetails = ({
                 {pokemon.stats.map((stat) => (
                   <li key={stat.stat.name} className="stats__row">
                     <span className="stats__name">
-                      {stat.stat.name.replace("-", " ")}
+                      {STAT_LABELS[stat.stat.name] || stat.stat.name.replace("-", " ")}
                     </span>
                     <span className="stats__value">{stat.base_stat}</span>
                     <span className="stats__track">
@@ -143,21 +157,33 @@ const PokemonDetails = ({
         </div>
 
         <footer className="details__footer">
-          <Button onClick={onToggleCaught} aria-pressed={status === "caught"}>
-            {status === "caught" ? "Caught" : "Mark as caught"}
-          </Button>
           <Button
+            variant="ghost"
             onClick={() => onToggleFavorite(pokemon)}
             aria-pressed={isFavorite}
           >
             {isFavorite ? "Favorited" : "Favorite"}
           </Button>
-          <Button onClick={() => onCompare(pokemon)} aria-pressed={isComparing}>
+          <Button
+            variant="ghost"
+            onClick={() => onCompare(pokemon)}
+            aria-pressed={isComparing}
+          >
             {isComparing ? "Comparing" : "Compare"}
           </Button>
-          <Button variant="primary" onClick={() => onAddToTeam(pokemon)}>
-            Add to Team
-          </Button>
+          {status === "caught" ? (
+            <Button variant="primary" onClick={() => onAddToTeam(pokemon)}>
+              Add to Team
+            </Button>
+          ) : (
+            <Link
+              to="/explore"
+              viewTransition
+              className="ui-button ui-button--primary"
+            >
+              Catch it in Explore
+            </Link>
+          )}
         </footer>
       </div>
     </article>

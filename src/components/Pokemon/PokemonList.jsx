@@ -7,11 +7,8 @@ const PokemonList = ({
   currentPage,
   totalPages,
   onPageChange,
-  onAddToTeam,
   onToggleFavorite,
   favorites,
-  onCompare,
-  compareIds,
   statusOf,
 }) => {
   return (
@@ -21,11 +18,8 @@ const PokemonList = ({
           <PokemonCard
             key={pokemon.id}
             pokemon={pokemon}
-            onAddToTeam={onAddToTeam}
             onToggleFavorite={onToggleFavorite}
             isFavorite={favorites.some((fav) => fav.id === pokemon.id)}
-            onCompare={onCompare}
-            isComparing={compareIds.includes(pokemon.id)}
             isCaught={statusOf(pokemon.id) === "caught"}
           />
         ))}

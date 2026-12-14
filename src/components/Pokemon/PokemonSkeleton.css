@@ -34,34 +34,23 @@
   width: 40%;
 }
 
-.skeleton-card__button {
-  height: var(--tap-target);
-}
-
 @media (max-width: 640px) {
   .skeleton-card {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr);
-    grid-template-areas:
-      "media body"
-      "media button";
+    grid-template-areas: "media body";
+    align-items: center;
     column-gap: var(--space-4);
-    row-gap: var(--space-2);
   }
 
   .skeleton-card__media {
     grid-area: media;
-    height: auto;
-    min-height: 112px;
+    height: 112px;
   }
 
   .skeleton-card__body {
     grid-area: body;
     justify-content: center;
-  }
-
-  .skeleton-card__button {
-    grid-area: button;
   }
 }
 

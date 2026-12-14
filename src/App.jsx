@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+} from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
 import Toast from "./components/ui/Toast";
@@ -24,11 +30,17 @@ function App() {
   const [generation, setGeneration] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const collection = useCollection();
+  const { pathname } = useLocation();
 
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
   const limit = 12;
+
+  // The collection sheet closes when you go to another page
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   const showToast = (message) => {
     setToast(message);
@@ -99,7 +111,7 @@ function App() {
     }
     if (collection.statusOf(pokemon.id) !== "caught") {
       showToast(
-        `Catch ${pokemon.name} first. Try Explore, or mark it as caught on its page.`
+        `Catch ${pokemon.name} first. You can find it in Explore.`
       );
       return;
     }
@@ -189,7 +201,21 @@ function App() {
             aria-controls="sidebar"
             onClick={() => setSidebarOpen(!sidebarOpen)}
           >
-            My collection
+            Collection
+            <svg
+              className="app-nav__chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </button>
         </nav>
       </header>
@@ -200,18 +226,29 @@ function App() {
           className={`app-sidebar ${sidebarOpen ? "is-open" : ""}`}
           aria-label="My collection"
         >
-          <CollectionPanel stats={collection.stats} />
+          <button
+            type="button"
+            className="app-sidebar__close"
+            onClick={() => setSidebarOpen(false)}
+          >
+            Close
+          </button>
+          {pathname !== "/trainer" && (
+            <CollectionPanel stats={collection.stats} />
+          )}
           <TeamRoster
             team={team}
             onRemove={handleRemoveFromTeam}
             onCompare={toggleCompare}
             compareIds={compareIds}
           />
-          <ComparePanel
-            pokemon={compare}
-            onRemove={toggleCompare}
-            onClear={() => setCompare([])}
-          />
+          {compare.length > 0 && (
+            <ComparePanel
+              pokemon={compare}
+              onRemove={toggleCompare}
+              onClear={() => setCompare([])}
+            />
+          )}
           <FavoritesList
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
@@ -222,6 +259,45 @@ function App() {
           <Outlet context={context} />
         </main>
       </div>
+
+      <nav className="tabbar" aria-label="Main">
+        <NavLink to="/" end viewTransition>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+          </svg>
+          <span>Pokedex</span>
+        </NavLink>
+        <NavLink to="/explore" viewTransition>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+          </svg>
+          <span>Explore</span>
+        </NavLink>
+        <NavLink to="/trainer" viewTransition>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.5" />
+            <path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5" />
+          </svg>
+          <span>Trainer</span>
+        </NavLink>
+        <button
+          type="button"
+          className={sidebarOpen ? "is-active" : ""}
+          aria-expanded={sidebarOpen}
+          aria-controls="sidebar"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 5h14v14H5z" />
+            <path d="M9 5v14M5 10h4M5 15h4" />
+          </svg>
+          <span>Collection</span>
+        </button>
+      </nav>
 
       <Toast message={toast} />
       <ScrollRestoration />

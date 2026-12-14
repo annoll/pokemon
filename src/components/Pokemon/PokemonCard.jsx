@@ -1,24 +1,39 @@
 import { Link } from "react-router";
 import Card from "../ui/Card";
-import Button from "../ui/Button";
 import TypeBadge from "./TypeBadge";
+import { primaryTypeColor } from "../../utils/typeColors";
 import "./PokemonCard.css";
 
-const PokemonCard = ({
-  pokemon,
-  onAddToTeam,
-  onToggleFavorite,
-  isFavorite,
-  onCompare,
-  isComparing,
-  isCaught,
-}) => {
+// A card is a door to the detail page. Team and compare actions live there.
+const PokemonCard = ({ pokemon, onToggleFavorite, isFavorite, isCaught }) => {
   const number = `#${String(pokemon.id).padStart(3, "0")}`;
 
   return (
-    <Card as="article" className="pokemon-card">
-      <div className="pokemon-card__media">
-        {isCaught && <span className="pokemon-card__caught">Caught</span>}
+    <Card
+      as="article"
+      className={`pokemon-card ${isCaught ? "is-caught" : ""}`}
+    >
+      <div
+        className="pokemon-card__media"
+        style={{ "--tint": primaryTypeColor(pokemon) }}
+      >
+        {isCaught && (
+          <span className="pokemon-card__caught" role="img" aria-label="Caught">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+        )}
         <Link
           to={`/pokemon/${pokemon.id}`}
           viewTransition
@@ -28,6 +43,7 @@ const PokemonCard = ({
           <img
             src={pokemon.sprites.front_default}
             alt={pokemon.name}
+            loading="lazy"
             style={{ viewTransitionName: `pokemon-${pokemon.id}` }}
           />
         </Link>
@@ -62,39 +78,6 @@ const PokemonCard = ({
             <TypeBadge key={type.slot} type={type.type.name} />
           ))}
         </div>
-      </div>
-
-      <div className="pokemon-card__actions">
-        <Button
-          className="pokemon-card__add"
-          onClick={() => onAddToTeam(pokemon)}
-        >
-          Add to Team
-        </Button>
-        <Button
-          className="pokemon-card__compare"
-          onClick={() => onCompare(pokemon)}
-          aria-pressed={isComparing}
-          aria-label={
-            isComparing
-              ? `Remove ${pokemon.name} from compare`
-              : `Compare ${pokemon.name}`
-          }
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M8 4v16M16 4v16M4 9h8M12 15h8" />
-          </svg>
-        </Button>
       </div>
     </Card>
   );

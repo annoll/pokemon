@@ -70,7 +70,8 @@ const OwnCard = () => {
 
   return (
     <div className="trainer">
-      <Panel title="Your card">
+      <TrainerCard name={cleanName(name)} stats={stats} teamIds={teamIds} showSeen />
+      <Panel title="Share your card">
         <label className="trainer__field" htmlFor="trainer-name">
           <span>Trainer name</span>
           <input
@@ -101,7 +102,6 @@ const OwnCard = () => {
           catch more.
         </p>
       </Panel>
-      <TrainerCard name={cleanName(name)} stats={stats} teamIds={teamIds} showSeen />
     </div>
   );
 };

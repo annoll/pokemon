@@ -112,6 +112,7 @@ const ExplorePage = () => {
             selected={habitat}
             onSelect={(value) => !busy && phase !== "wild" && setHabitat(value)}
             label="Choose a habitat"
+            wrap
           />
         )}
         <EncounterStage

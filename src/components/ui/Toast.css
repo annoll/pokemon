@@ -12,3 +12,9 @@
   font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
+
+@media (max-width: 640px) {
+  .ui-toast {
+    bottom: calc(var(--tabbar-height) + var(--space-4));
+  }
+}
