@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { searchPokemon } from "./services/PokemonApi";
 import { storageService } from "./services/localStorage";
-import SearchBar from "./components/common/SearchBar";
-import PokemonList from "./components/Pokemon/PokemonList";
-import PokemonDetails from "./components/Pokemon/PokemonDetails";
+import Toast from "./components/ui/Toast";
 import TeamRoster from "./components/Team/TeamRoster";
-import BattleArena from "./components/Battle/BattleArena";
+import ComparePanel from "./components/Compare/ComparePanel";
 import FavoritesList from "./components/Favorites/FavoritesList";
-import BattleHistory from "./components/Battle/BattleHistory";
+import CollectionPanel from "./components/Collection/CollectionPanel";
+import useCollection from "./hooks/useCollection";
+import { getGeneration } from "./data/generations";
 import { debounce } from "lodash";
 import "./App.css";
 
@@ -17,16 +18,23 @@ function App() {
   const [pokemonList, setPokemonList] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [selectedPokemon, setSelectedPokemon] = useState(null);
   const [team, setTeam] = useState([]);
-  const [selectedPokemon1, setSelectedPokemon1] = useState(null);
-  const [selectedPokemon2, setSelectedPokemon2] = useState(null);
-  const [battleLog, setBattleLog] = useState([]);
-  const [winner, setWinner] = useState(null);
   const [favorites, setFavorites] = useState([]);
-  const [battleHistory, setBattleHistory] = useState([]);
+  const [compare, setCompare] = useState([]);
+  const [generation, setGeneration] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const collection = useCollection();
+
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
 
   const limit = 12;
+
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  };
 
   // Load initial data from localStorage
   useEffect(() => {
@@ -35,7 +43,6 @@ function App() {
       try {
         setTeam(storageService.getTeam());
         setFavorites(storageService.getFavorites());
-        setBattleHistory(storageService.getBattleHistory());
       } catch (error) {
         console.error("Failed to load initial data:", error);
       }
@@ -48,12 +55,17 @@ function App() {
   // Fetch Pokemon data
   useEffect(() => {
     fetchPokemon();
-  }, [currentPage, query]);
+  }, [currentPage, query, generation]);
 
   const fetchPokemon = async () => {
     setIsLoading(true);
     try {
-      const { results, count } = await searchPokemon(query, currentPage, limit);
+      const { results, count } = await searchPokemon(
+        query,
+        currentPage,
+        limit,
+        getGeneration(generation)
+      );
       setPokemonList(results);
       setTotalPages(Math.ceil(count / limit));
     } catch (error) {
@@ -67,52 +79,52 @@ function App() {
     fetchPokemon();
   }, 300);
 
+  const handleSelectGeneration = (id) => {
+    setGeneration(id);
+    setCurrentPage(1);
+  };
+
   const handlePageChange = (page) => {
     setCurrentPage(page);
   };
 
-  const handleViewDetails = (pokemon) => {
-    setSelectedPokemon(pokemon);
-  };
-
-  const handleCloseDetails = () => {
-    setSelectedPokemon(null);
-  };
-
   const handleAddToTeam = (pokemon) => {
-    if (team.length >= 6) {
-      alert("Your team is already full (max 6 Pokemon)");
+    if (team.some((p) => p.id === pokemon.id)) {
+      showToast(`${pokemon.name} is already in your team`);
       return;
     }
-    if (!team.some((p) => p.id === pokemon.id)) {
-      const newTeam = [...team, pokemon];
-      setTeam(newTeam);
-      storageService.saveTeam(newTeam);
+    if (team.length >= 6) {
+      showToast("Your team is full (max 6). Remove someone first.");
+      return;
     }
+    if (collection.statusOf(pokemon.id) !== "caught") {
+      showToast(
+        `Catch ${pokemon.name} first. Try Explore, or mark it as caught on its page.`
+      );
+      return;
+    }
+    const newTeam = [...team, pokemon];
+    setTeam(newTeam);
+    storageService.saveTeam(newTeam);
+    showToast(`${pokemon.name} added to your team`);
   };
 
   const handleRemoveFromTeam = (pokemon) => {
     const newTeam = team.filter((p) => p.id !== pokemon.id);
     setTeam(newTeam);
     storageService.saveTeam(newTeam);
-
-    if (selectedPokemon1?.id === pokemon.id) setSelectedPokemon1(null);
-    if (selectedPokemon2?.id === pokemon.id) setSelectedPokemon2(null);
   };
 
-  const handleSelectForBattle = (pokemon) => {
-    if (!selectedPokemon1) {
-      setSelectedPokemon1(pokemon);
-    } else if (!selectedPokemon2 && pokemon.id !== selectedPokemon1.id) {
-      setSelectedPokemon2(pokemon);
+  const toggleCompare = (pokemon) => {
+    if (compare.some((p) => p.id === pokemon.id)) {
+      setCompare(compare.filter((p) => p.id !== pokemon.id));
+      return;
     }
-  };
-
-  const handleResetSelection = () => {
-    setSelectedPokemon1(null);
-    setSelectedPokemon2(null);
-    setBattleLog([]);
-    setWinner(null);
+    if (compare.length >= 2) {
+      showToast("Compare holds 2 Pokemon. Remove one first.");
+      return;
+    }
+    setCompare([...compare, pokemon]);
   };
 
   const toggleFavorite = (pokemon) => {
@@ -129,174 +141,90 @@ function App() {
     }
   };
 
-  const handleStartBattle = () => {
-    if (!selectedPokemon1 || !selectedPokemon2) return;
-
-    setIsLoading(true);
-
-    const newBattleLog = [];
-    let roundsWon1 = 0;
-    let roundsWon2 = 0;
-
-    // Get HP, Attack, and Speed stats
-    const getStat = (pokemon, statName) => {
-      return (
-        pokemon.stats.find((s) => s.stat.name === statName)?.base_stat || 0
-      );
-    };
-
-    const hp1 = getStat(selectedPokemon1, "hp");
-    const hp2 = getStat(selectedPokemon2, "hp");
-    const attack1 = getStat(selectedPokemon1, "attack");
-    const attack2 = getStat(selectedPokemon2, "attack");
-    const speed1 = getStat(selectedPokemon1, "speed");
-    const speed2 = getStat(selectedPokemon2, "speed");
-
-    // HP Round
-    newBattleLog.push(
-      `HP Round: ${selectedPokemon1.name} (${hp1}) vs ${selectedPokemon2.name} (${hp2})`
-    );
-    if (hp1 > hp2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the HP round!`);
-    } else if (hp2 > hp1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the HP round!`);
-    } else {
-      newBattleLog.push(`HP round is a tie!`);
-    }
-
-    // Attack Round
-    newBattleLog.push(
-      `Attack Round: ${selectedPokemon1.name} (${attack1}) vs ${selectedPokemon2.name} (${attack2})`
-    );
-    if (attack1 > attack2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the Attack round!`);
-    } else if (attack2 > attack1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the Attack round!`);
-    } else {
-      newBattleLog.push(`Attack round is a tie!`);
-    }
-
-    // Speed Round
-    newBattleLog.push(
-      `Speed Round: ${selectedPokemon1.name} (${speed1}) vs ${selectedPokemon2.name} (${speed2})`
-    );
-    if (speed1 > speed2) {
-      roundsWon1++;
-      newBattleLog.push(`${selectedPokemon1.name} wins the Speed round!`);
-    } else if (speed2 > speed1) {
-      roundsWon2++;
-      newBattleLog.push(`${selectedPokemon2.name} wins the Speed round!`);
-    } else {
-      newBattleLog.push(`Speed round is a tie!`);
-    }
-
-    // Determine winner
-    let battleWinner = null;
-    if (roundsWon1 > roundsWon2) {
-      battleWinner = selectedPokemon1.name;
-      newBattleLog.push(`${selectedPokemon1.name} wins the battle!`);
-    } else if (roundsWon2 > roundsWon1) {
-      battleWinner = selectedPokemon2.name;
-      newBattleLog.push(`${selectedPokemon2.name} wins the battle!`);
-    } else {
-      newBattleLog.push(`The battle is a draw!`);
-    }
-
-    setBattleLog(newBattleLog);
-    setWinner(battleWinner);
-
-    // Save battle result
-    try {
-      const battleResult = {
-        pokemon1: selectedPokemon1.name,
-        pokemon2: selectedPokemon2.name,
-        pokemon1Id: selectedPokemon1.id,
-        pokemon2Id: selectedPokemon2.id,
-        log: newBattleLog,
-        winner: battleWinner,
-        date: new Date().toISOString(),
-      };
-
-      const savedResult = storageService.saveBattleResult(battleResult);
-      setBattleHistory([...battleHistory, savedResult]);
-    } catch (error) {
-      console.error("Failed to save battle result:", error);
-    }
-
-    setIsLoading(false);
+  const context = {
+    showToast,
+    query,
+    setQuery,
+    handleSearch,
+    isLoading,
+    limit,
+    pokemonList,
+    currentPage,
+    totalPages,
+    handlePageChange,
+    generation,
+    handleSelectGeneration,
+    collection,
+    team,
+    favorites,
+    compare,
+    setCompare,
+    handleAddToTeam,
+    handleRemoveFromTeam,
+    toggleCompare,
+    toggleFavorite,
   };
+  const compareIds = compare.map((p) => p.id);
 
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Pokedex</h1>
+        <Link to="/" viewTransition className="app-header__home">
+          <h1>Pokedex</h1>
+        </Link>
+        <nav className="app-nav" aria-label="Main">
+          <NavLink to="/" end viewTransition>
+            Pokedex
+          </NavLink>
+          <NavLink to="/explore" viewTransition>
+            Explore
+          </NavLink>
+          <NavLink to="/trainer" viewTransition>
+            Trainer
+          </NavLink>
+          <button
+            type="button"
+            className="app-nav__panel"
+            aria-expanded={sidebarOpen}
+            aria-controls="sidebar"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          >
+            My collection
+          </button>
+        </nav>
       </header>
 
-      <div className="app-main">
-        <div className="app-search">
-          <SearchBar
-            query={query}
-            setQuery={setQuery}
-            onSearch={handleSearch}
-            disabled={isLoading}
-          />
-          {isLoading ? (
-            <p className="app-status">Loading Pokemon...</p>
-          ) : (
-            <PokemonList
-              pokemonList={pokemonList}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-              onViewDetails={handleViewDetails}
-              onAddToTeam={handleAddToTeam}
-              onToggleFavorite={toggleFavorite}
-              favorites={favorites}
-            />
-          )}
-        </div>
-
-        <div className="app-sidebar">
+      <div className="app-shell">
+        <aside
+          id="sidebar"
+          className={`app-sidebar ${sidebarOpen ? "is-open" : ""}`}
+          aria-label="My collection"
+        >
+          <CollectionPanel stats={collection.stats} />
           <TeamRoster
             team={team}
             onRemove={handleRemoveFromTeam}
-            onSelectForBattle={handleSelectForBattle}
-            onToggleFavorite={toggleFavorite}
-            favorites={favorites}
+            onCompare={toggleCompare}
+            compareIds={compareIds}
           />
-
+          <ComparePanel
+            pokemon={compare}
+            onRemove={toggleCompare}
+            onClear={() => setCompare([])}
+          />
           <FavoritesList
             favorites={favorites}
-            onSelect={handleViewDetails}
             onToggleFavorite={toggleFavorite}
           />
+        </aside>
 
-          <BattleArena
-            selectedPokemon1={selectedPokemon1}
-            selectedPokemon2={selectedPokemon2}
-            onStartBattle={handleStartBattle}
-            onResetSelection={handleResetSelection}
-            battleLog={battleLog}
-            winner={winner}
-          />
-
-          <BattleHistory battles={battleHistory} />
-        </div>
+        <main className="app-content">
+          <Outlet context={context} />
+        </main>
       </div>
 
-      {selectedPokemon && (
-        <PokemonDetails
-          pokemon={selectedPokemon}
-          onClose={handleCloseDetails}
-          onAddToTeam={handleAddToTeam}
-          onToggleFavorite={toggleFavorite}
-          isFavorite={favorites.some((fav) => fav.id === selectedPokemon.id)}
-        />
-      )}
+      <Toast message={toast} />
+      <ScrollRestoration />
     </div>
   );
 }

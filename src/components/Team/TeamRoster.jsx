@@ -5,7 +5,7 @@ import "./TeamRoster.css";
 
 const MAX_TEAM = 6;
 
-const TeamRoster = ({ team, onRemove, onSelectForBattle }) => (
+const TeamRoster = ({ team, onRemove, onCompare, compareIds })  => (
   <Panel title={`Team (${team.length}/${MAX_TEAM})`}>
     {team.length > 0 ? (
       <ul className="roster">
@@ -14,12 +14,13 @@ const TeamRoster = ({ team, onRemove, onSelectForBattle }) => (
             key={pokemon.id}
             pokemon={pokemon}
             onRemove={onRemove}
-            onSelectForBattle={onSelectForBattle}
+            onCompare={onCompare}
+            isComparing={compareIds.includes(pokemon.id)}
           />
         ))}
       </ul>
     ) : (
-      <EmptyState>No team members yet. Add some from the list.</EmptyState>
+      <EmptyState>Your team is empty. Catch some Pokemon, then add them here.</EmptyState>
     )}
   </Panel>
 );

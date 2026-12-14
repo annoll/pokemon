@@ -1,0 +1,81 @@
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 0%,
+    var(--border) 50%,
+    var(--surface-muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card__media {
+  height: 112px;
+}
+
+.skeleton-card__line {
+  height: 14px;
+}
+
+.skeleton-card__line--short {
+  width: 40%;
+}
+
+.skeleton-card__button {
+  height: var(--tap-target);
+}
+
+@media (max-width: 640px) {
+  .skeleton-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-areas:
+      "media body"
+      "media button";
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+  }
+
+  .skeleton-card__media {
+    grid-area: media;
+    height: auto;
+    min-height: 112px;
+  }
+
+  .skeleton-card__body {
+    grid-area: body;
+    justify-content: center;
+  }
+
+  .skeleton-card__button {
+    grid-area: button;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

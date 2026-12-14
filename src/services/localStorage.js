@@ -1,7 +1,8 @@
 const LOCAL_STORAGE_KEYS = {
   TEAM: "pokemon-team",
   FAVORITES: "pokemon-favorites",
-  BATTLES: "pokemon-battles",
+  COLLECTION: "pokedex-collection",
+  TRAINER_NAME: "pokedex-trainer-name",
 };
 
 export const storageService = {
@@ -44,19 +45,27 @@ export const storageService = {
     );
   },
 
-  // Battle methods
-  getBattleHistory: () => {
-    const battles = localStorage.getItem(LOCAL_STORAGE_KEYS.BATTLES);
-    return battles ? JSON.parse(battles) : [];
+  // Collection methods: { [pokemonId]: { status: "seen" | "caught", at: ISO date } }
+  getCollection: () => {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.COLLECTION);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
   },
 
-  saveBattleResult: (result) => {
-    const battles = storageService.getBattleHistory();
-    const newBattles = [...battles, result];
+  saveCollection: (collection) => {
     localStorage.setItem(
-      LOCAL_STORAGE_KEYS.BATTLES,
-      JSON.stringify(newBattles)
+      LOCAL_STORAGE_KEYS.COLLECTION,
+      JSON.stringify(collection)
     );
-    return result;
+    return collection;
+  },
+
+  getTrainerName: () => localStorage.getItem(LOCAL_STORAGE_KEYS.TRAINER_NAME) ?? "",
+
+  saveTrainerName: (name) => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.TRAINER_NAME, name);
   },
 };

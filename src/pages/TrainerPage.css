@@ -1,0 +1,64 @@
+.trainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.trainer__banner {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.trainer__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.trainer__input {
+  width: 100%;
+  min-width: 0;
+  height: var(--tap-target);
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-base);
+}
+
+.trainer__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.trainer__share {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.trainer__link {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+}
+
+.trainer__hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.trainer__cta {
+  align-self: center;
+}

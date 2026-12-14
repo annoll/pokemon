@@ -1,7 +1,7 @@
 import Button from "../ui/Button";
 import "./TeamMember.css";
 
-const TeamMember = ({ pokemon, onRemove, onSelectForBattle }) => (
+const TeamMember = ({ pokemon, onRemove, onCompare, isComparing }) => (
   <li className="roster-item">
     <img
       className="roster-item__sprite"
@@ -11,9 +11,10 @@ const TeamMember = ({ pokemon, onRemove, onSelectForBattle }) => (
     <span className="roster-item__name">{pokemon.name}</span>
     <Button
       className="roster-item__action"
-      onClick={() => onSelectForBattle(pokemon)}
+      onClick={() => onCompare(pokemon)}
+      aria-pressed={isComparing}
     >
-      Select
+      Compare
     </Button>
     <Button
       variant="ghost"

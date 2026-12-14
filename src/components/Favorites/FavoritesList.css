@@ -28,6 +28,7 @@
   border: 0;
   background: transparent;
   font-family: var(--font-sans);
+  text-decoration: none;
   cursor: pointer;
 }
 

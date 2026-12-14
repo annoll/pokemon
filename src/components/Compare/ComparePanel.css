@@ -1,0 +1,134 @@
+.compare-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.compare-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  text-align: center;
+}
+
+.compare-slot--empty {
+  justify-content: center;
+  min-height: 140px;
+  border-style: dashed;
+  background: transparent;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.compare-slot__sprite {
+  width: 56px;
+  height: 56px;
+}
+
+.compare-slot__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.compare-slot__types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.compare-slot__remove {
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.compare-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 32px;
+  grid-template-areas:
+    "label label label label"
+    "left barl barr right";
+  align-items: center;
+  gap: 4px var(--space-2);
+}
+
+.compare-row__label {
+  grid-area: label;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.compare-row__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.compare-row__value--left {
+  grid-area: left;
+  text-align: left;
+}
+
+.compare-row__value--right {
+  grid-area: right;
+  text-align: right;
+}
+
+.compare-row__value.is-leading {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.compare-bar {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+}
+
+.compare-bar--left {
+  grid-area: barl;
+  justify-content: flex-end;
+}
+
+.compare-bar--right {
+  grid-area: barr;
+  justify-content: flex-start;
+}
+
+.compare-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+.compare-bar__fill.is-leading {
+  background: var(--accent);
+}
+
+.compare-summary {
+  font-size: var(--text-sm);
+  color: var(--text);
+}

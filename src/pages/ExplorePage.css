@@ -1,0 +1,19 @@
+.explore {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.explore__progress {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.explore__daily {
+  color: var(--text-muted);
+  text-align: center;
+}

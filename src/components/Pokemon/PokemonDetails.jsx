@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import Button from "../ui/Button";
 import Chip from "../ui/Chip";
 import TypeBadge from "./TypeBadge";
@@ -5,9 +6,18 @@ import "./PokemonDetails.css";
 
 const MAX_BASE_STAT = 255;
 
-const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
-  if (!pokemon) return null;
-
+const PokemonDetails = ({
+  pokemon,
+  prevId,
+  nextId,
+  onAddToTeam,
+  onToggleFavorite,
+  isFavorite,
+  onCompare,
+  isComparing,
+  status,
+  onToggleCaught,
+}) => {
   // Height in feet/inches and weight in lbs, alongside the metric values
   const heightInMeters = pokemon.height / 10;
   const heightInFeet = Math.floor(heightInMeters * 3.28084);
@@ -18,28 +28,46 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
   const weightInLbs = (weightInKg * 2.20462).toFixed(1);
 
   return (
-    <div className="details-overlay">
-      <div
-        className="details"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="details-title"
-      >
+    <article className="details">
+      <nav className="details__top" aria-label="Pokemon navigation">
+        <Link to="/" viewTransition className="details__back">
+          All Pokemon
+        </Link>
+        <div className="details__nav">
+          {prevId ? (
+            <Link
+              to={`/pokemon/${prevId}`}
+              viewTransition
+              className="details__step"
+            >
+              Previous
+            </Link>
+          ) : (
+            <span className="details__step is-disabled">Previous</span>
+          )}
+          <Link
+            to={`/pokemon/${nextId}`}
+            viewTransition
+            className="details__step"
+          >
+            Next
+          </Link>
+        </div>
+      </nav>
+
+      <div className="details__card">
         <header className="details__header">
-          <h2 id="details-title" className="details__title">
+          <h2 className="details__title">
             {pokemon.name}
             <span className="details__id">
               #{pokemon.id.toString().padStart(3, "0")}
             </span>
           </h2>
-          <button
-            type="button"
-            className="details__close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            &times;
-          </button>
+          {status !== "unseen" && (
+            <span className={`details__status details__status--${status}`}>
+              {status === "caught" ? "Caught" : "Seen"}
+            </span>
+          )}
         </header>
 
         <div className="details__body">
@@ -51,6 +79,7 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
                   pokemon.sprites.front_default
                 }
                 alt={pokemon.name}
+                style={{ viewTransitionName: `pokemon-${pokemon.id}` }}
               />
             </div>
 
@@ -114,18 +143,24 @@ const PokemonDetails = ({ pokemon, onClose, onAddToTeam }) => {
         </div>
 
         <footer className="details__footer">
+          <Button onClick={onToggleCaught} aria-pressed={status === "caught"}>
+            {status === "caught" ? "Caught" : "Mark as caught"}
+          </Button>
           <Button
-            variant="primary"
-            onClick={() => {
-              onAddToTeam(pokemon);
-              onClose();
-            }}
+            onClick={() => onToggleFavorite(pokemon)}
+            aria-pressed={isFavorite}
           >
+            {isFavorite ? "Favorited" : "Favorite"}
+          </Button>
+          <Button onClick={() => onCompare(pokemon)} aria-pressed={isComparing}>
+            {isComparing ? "Comparing" : "Compare"}
+          </Button>
+          <Button variant="primary" onClick={() => onAddToTeam(pokemon)}>
             Add to Team
           </Button>
         </footer>
       </div>
-    </div>
+    </article>
   );
 };
 
